@@ -1,1 +1,2698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PlantPilot AI – Your Factory's Intelligent Maintenance Partner</title>
+<style>
+:root{
+  --navy:#12263A; --navy-soft:#1B3550; --navy-line:#2A4664;
+  --bg:#F4F7F9; --panel:#FFFFFF; --ink:#12263A; --muted:#5B6B7A;
+  --line:#E2E9EE; --teal:#0F766E; --teal-dark:#0B5A54;
+  --green:#15803D; --green-bg:#E7F6EC;
+  --amber:#B45309; --amber-bg:#FDF1DC;
+  --red:#B91C1C;   --red-bg:#FDE8E8;
+  --grey:#4B5563;  --grey-bg:#EDF1F4;
+  --blue:#1D4ED8;  --blue-bg:#E5EDFF;
+  --radius:14px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg); color:var(--ink); font-size:16px; line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{margin:0 0 .4em; line-height:1.25}
+h1{font-size:1.55rem}
+h2{font-size:1.12rem}
+h3{font-size:1.02rem}
+h4{font-size:.76rem; color:var(--muted); text-transform:uppercase; letter-spacing:.07em; margin:1.1em 0 .45em}
+p{margin:0 0 .7em}
+button{font:inherit; cursor:pointer}
+a{color:var(--teal)}
+:focus-visible{outline:3px solid var(--teal); outline-offset:2px; border-radius:8px}
+.muted{color:var(--muted)}
+.small{font-size:.82rem}
+.right{text-align:right}
+.nowrap{white-space:nowrap}
 
+/* ---------- layout ---------- */
+.app{display:flex; min-height:100vh}
+.sidebar{
+  width:274px; flex:0 0 274px; background:var(--navy); color:#CFDCE7;
+  display:flex; flex-direction:column; gap:16px; padding:20px 16px;
+  position:sticky; top:0; height:100vh; overflow-y:auto;
+}
+.brand{display:flex; gap:12px; align-items:flex-start}
+.brand-mark{
+  width:40px; height:40px; border-radius:11px; background:var(--teal); color:#fff;
+  display:grid; place-items:center; font-weight:700; font-size:.9rem; flex:0 0 auto; letter-spacing:.02em;
+}
+.brand-name{font-weight:700; color:#fff; font-size:1.02rem}
+.brand-sub{font-size:.72rem; color:#8FA6BA; line-height:1.35; margin-top:2px}
+.nav{display:flex; flex-direction:column; gap:4px}
+.nav-item{
+  display:flex; align-items:center; gap:10px; width:100%; text-align:left;
+  background:transparent; border:0; color:#CFDCE7; padding:10px 12px;
+  border-radius:10px; font-size:.94rem;
+}
+.nav-item svg{width:18px; height:18px; flex:0 0 auto; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+.nav-item:hover{background:var(--navy-soft); color:#fff}
+.nav-item.active{background:var(--teal); color:#fff; font-weight:600}
+.nav-item:focus-visible{outline-color:#5EEAD4}
+.sidebar-foot{margin-top:auto; font-size:.76rem; color:#8FA6BA; border-top:1px solid #24384F; padding-top:14px}
+.tag-proto{display:inline-block; background:var(--navy-soft); color:#9FE8DF; border:1px solid var(--navy-line); border-radius:999px; padding:3px 10px; font-size:.7rem; font-weight:700; letter-spacing:.02em}
+
+.main{flex:1; min-width:0; padding:22px 26px 100px}
+.topbar{display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:18px}
+.page-title{font-size:1.5rem; margin:0}
+.page-sub{color:var(--muted); font-size:.84rem; margin:2px 0 0}
+.topbar-right{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.live-indicator{display:inline-flex; align-items:center; gap:7px; font-size:.82rem; font-weight:600; color:var(--green); background:var(--green-bg); padding:5px 12px; border-radius:999px}
+.live-indicator .dot{width:8px; height:8px; border-radius:50%; background:currentColor; animation:pulse 1.8s infinite}
+.live-indicator.paused{color:var(--grey); background:var(--grey-bg)}
+.live-indicator.paused .dot{animation:none}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.role-chip{font-size:.78rem; font-weight:700; color:var(--navy); background:#E4EDF3; padding:5px 12px; border-radius:999px}
+
+/* ---------- controls ---------- */
+.btn{
+  display:inline-flex; align-items:center; gap:7px; border-radius:10px; border:1px solid var(--line);
+  background:#fff; color:var(--ink); padding:9px 14px; font-size:.88rem; font-weight:600;
+  transition:background .15s, border-color .15s, color .15s;
+}
+.btn:hover{background:#F0F4F7}
+.btn-primary{background:var(--teal); border-color:var(--teal); color:#fff}
+.btn-primary:hover{background:var(--teal-dark); border-color:var(--teal-dark)}
+.btn-outline{background:#fff; border-color:#CBD8E2}
+.btn-ghost{background:transparent; border-color:transparent; color:var(--teal); padding:6px 10px}
+.btn-ghost:hover{background:#EAF4F2}
+.btn-sm{padding:6px 11px; font-size:.82rem; border-radius:9px}
+.btn:disabled{opacity:.45; cursor:not-allowed}
+.chip-row{display:flex; gap:8px; flex-wrap:wrap}
+.chip{
+  border:1px solid var(--line); background:#fff; border-radius:999px; padding:6px 14px;
+  font-size:.83rem; font-weight:600; color:var(--muted);
+}
+.chip:hover{background:#F0F4F7}
+.chip.active{background:var(--teal); border-color:var(--teal); color:#fff}
+
+input[type=text], input[type=search], input[type=date], select{
+  font:inherit; font-size:.9rem; padding:9px 12px; border:1px solid #CBD8E2; border-radius:10px;
+  background:#fff; color:var(--ink); min-width:0;
+}
+input[type=text]:focus, input[type=search]:focus, input[type=date]:focus, select:focus{border-color:var(--teal)}
+
+/* ---------- panels ---------- */
+.panel{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:18px; box-shadow:0 1px 2px rgba(18,38,58,.04)}
+.panel + .panel{margin-top:16px}
+.section{margin-bottom:20px}
+.section-head{display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:10px; flex-wrap:wrap}
+
+.stat-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(148px,1fr)); gap:12px; margin-bottom:18px}
+.stat{background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px}
+.stat .k{font-size:.74rem; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; font-weight:700}
+.stat .v{font-size:1.7rem; font-weight:700; line-height:1.15; margin-top:4px}
+.stat.red .v{color:var(--red)} .stat.amber .v{color:var(--amber)}
+.stat.green .v{color:var(--green)} .stat.grey .v{color:var(--grey)}
+
+/* ---------- pills ---------- */
+.pill{display:inline-flex; align-items:center; gap:6px; border-radius:999px; padding:3px 10px; font-size:.76rem; font-weight:700; white-space:nowrap}
+.pill .dot{width:8px; height:8px; border-radius:50%; background:currentColor}
+.st-normal{background:var(--green-bg); color:var(--green)}
+.st-attention{background:var(--amber-bg); color:var(--amber)}
+.st-critical{background:var(--red-bg); color:var(--red)}
+.st-offline{background:var(--grey-bg); color:var(--grey)}
+.sev-critical{background:var(--red-bg); color:var(--red)}
+.sev-warning{background:var(--amber-bg); color:var(--amber)}
+.sev-info{background:var(--blue-bg); color:var(--blue)}
+.sev-offline{background:var(--grey-bg); color:var(--grey)}
+.alert-status{background:#EEF3F7; color:var(--muted)}
+.alert-status.ack{background:var(--blue-bg); color:var(--blue)}
+.alert-status.res{background:var(--green-bg); color:var(--green)}
+.ev-high{background:var(--green-bg); color:var(--green)}
+.ev-medium{background:var(--amber-bg); color:var(--amber)}
+.ev-low{background:var(--grey-bg); color:var(--grey)}
+
+/* ---------- machine cards ---------- */
+.machine-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(268px,1fr)); gap:14px}
+.mcard{
+  background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:16px;
+  text-align:left; cursor:pointer; display:flex; flex-direction:column; gap:10px;
+  transition:border-color .15s, box-shadow .15s;
+}
+.mcard:hover{border-color:var(--teal); box-shadow:0 6px 18px rgba(15,118,110,.10)}
+.mcard-top{display:flex; justify-content:space-between; align-items:flex-start; gap:10px}
+.mcard-name{font-weight:700; font-size:1.02rem; line-height:1.25}
+.mcard-id{font-size:.78rem; color:var(--muted); font-weight:600; letter-spacing:.02em}
+.mcard-metrics{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; border-top:1px solid var(--line); padding-top:10px}
+.mcard-metrics .mm .k{font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); font-weight:700}
+.mcard-metrics .mm .v{font-size:.94rem; font-weight:700}
+.health-bar{height:6px; border-radius:999px; background:#E9EFF4; overflow:hidden}
+.health-bar > i{display:block; height:100%; border-radius:999px; background:var(--teal)}
+
+/* ---------- tables ---------- */
+.table{width:100%; border-collapse:collapse; font-size:.88rem}
+.table th{
+  text-align:left; font-size:.72rem; text-transform:uppercase; letter-spacing:.06em;
+  color:var(--muted); padding:8px 10px; border-bottom:1px solid var(--line); white-space:nowrap;
+}
+.table td{padding:10px; border-bottom:1px solid var(--line); vertical-align:top}
+.table tr:last-child td{border-bottom:0}
+.table-sm td, .table-sm th{padding:6px 8px; font-size:.82rem}
+.table-wrap{overflow-x:auto}
+
+/* ---------- alerts ---------- */
+.alert-card{display:flex; flex-direction:column; gap:12px}
+.alert-head{display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap}
+.alert-head h3{margin:6px 0 2px}
+.alert-meta{font-size:.82rem; color:var(--muted)}
+.reading-row{display:flex; flex-wrap:wrap; gap:8px}
+.reading-chip{background:#F2F6F9; border:1px solid var(--line); border-radius:9px; padding:6px 11px; font-size:.82rem}
+.reading-chip b{font-weight:700}
+.reading-chip .lim{color:var(--red); font-size:.76rem}
+.alert-actions{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+
+details.ai-details{border-top:1px solid var(--line); padding-top:10px}
+details.ai-details > summary{
+  cursor:pointer; font-weight:700; color:var(--teal); font-size:.88rem; list-style:none;
+  display:inline-flex; align-items:center; gap:8px; padding:4px 0;
+}
+details.ai-details > summary::-webkit-details-marker{display:none}
+details.ai-details > summary::before{content:"▸"; font-size:.9rem}
+details.ai-details[open] > summary::before{content:"▾"}
+.ai{padding-top:6px}
+.ai ul{margin:0 0 .8em; padding-left:20px}
+.ai li{margin-bottom:4px}
+.ai-note{font-size:.78rem; color:var(--muted); background:#F2F6F9; border-left:3px solid var(--teal); padding:8px 12px; border-radius:0 8px 8px 0}
+
+/* ---------- charts ---------- */
+.chart{width:100%; height:auto; display:block}
+.chart-box{background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px 6px}
+.chart-box h3{font-size:.88rem; margin-bottom:2px}
+.chart-box .sub{font-size:.76rem; color:var(--muted); margin-bottom:6px}
+.axis-text{font-size:11px; fill:#7A8A99; font-family:inherit}
+.limit-text{fill:#B91C1C; font-weight:700}
+.chart-empty{padding:34px 12px; text-align:center; color:var(--muted); font-size:.86rem}
+.ring{width:150px; height:150px}
+.ring-num{font-size:34px; font-weight:800; fill:var(--ink)}
+.ring-sub{font-size:12px; fill:var(--muted)}
+
+/* ---------- misc ---------- */
+.empty{
+  background:#fff; border:1px dashed #C9D6E0; border-radius:var(--radius);
+  padding:30px 22px; text-align:center; color:var(--muted);
+}
+.empty strong{display:block; color:var(--ink); margin-bottom:6px; font-size:1rem}
+.banner{
+  background:#EAF4F2; border:1px solid #BFE3DD; border-left:4px solid var(--teal);
+  border-radius:12px; padding:14px 18px; margin-bottom:18px; font-size:.88rem;
+}
+.banner h3{margin:0 0 6px; font-size:.95rem}
+.banner ol{margin:0; padding-left:20px}
+.banner li{margin-bottom:3px}
+.grid-2{display:grid; grid-template-columns:minmax(240px,320px) 1fr; gap:16px; align-items:start}
+@media (max-width:760px){ .grid-2{grid-template-columns:1fr} }
+.tabs{display:flex; gap:4px; border-bottom:1px solid var(--line); margin-bottom:16px; overflow-x:auto}
+.tab{
+  background:transparent; border:0; border-bottom:3px solid transparent; padding:10px 14px;
+  font-size:.9rem; font-weight:600; color:var(--muted); white-space:nowrap;
+}
+.tab:hover{color:var(--ink)}
+.tab.active{color:var(--teal); border-bottom-color:var(--teal)}
+.toolbar{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:16px}
+.toolbar input[type=search]{flex:1; min-width:200px}
+.kv{display:grid; grid-template-columns:auto 1fr; gap:4px 14px; font-size:.88rem}
+.kv dt{color:var(--muted); font-weight:600}
+.kv dd{margin:0}
+.tech-select{display:flex; gap:8px; align-items:center; flex-wrap:wrap; background:#F2F6F9; padding:10px 12px; border-radius:10px}
+
+/* ---------- modal ---------- */
+.modal-backdrop{position:fixed; inset:0; background:rgba(18,38,58,.45); z-index:80}
+.modal{
+  position:fixed; z-index:81; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:min(620px, 94vw); max-height:88vh; overflow-y:auto; background:#fff;
+  border-radius:16px; padding:22px 24px; box-shadow:0 24px 60px rgba(18,38,58,.28);
+}
+.modal h2{margin-bottom:4px}
+.form-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0}
+.form-grid label{display:flex; flex-direction:column; gap:4px; font-size:.8rem; font-weight:700; color:var(--muted)}
+.form-grid input, .form-grid select{font-weight:400; color:var(--ink)}
+.form-grid .full{grid-column:1 / -1}
+@media (max-width:560px){ .form-grid{grid-template-columns:1fr} }
+.modal-actions{display:flex; justify-content:flex-end; gap:8px; margin-top:8px}
+
+/* ---------- toast ---------- */
+#toast{
+  position:fixed; left:50%; bottom:24px; transform:translate(-50%, 20px); z-index:120;
+  background:var(--navy); color:#fff; padding:12px 20px; border-radius:12px;
+  font-size:.88rem; font-weight:600; opacity:0; pointer-events:none;
+  transition:opacity .2s, transform .2s; box-shadow:0 12px 30px rgba(18,38,58,.28);
+  max-width:90vw; text-align:center;
+}
+#toast.show{opacity:1; transform:translate(-50%, 0)}
+
+/* ---------- chat ---------- */
+.chat-fab{
+  position:fixed; right:22px; bottom:22px; z-index:70; display:inline-flex; align-items:center; gap:9px;
+  background:var(--teal); color:#fff; border:0; border-radius:999px; padding:12px 20px;
+  font-size:.9rem; font-weight:700; box-shadow:0 10px 26px rgba(15,118,110,.36);
+}
+.chat-fab:hover{background:var(--teal-dark)}
+.chat-fab svg{width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.chat-panel{
+  position:fixed; right:22px; bottom:22px; z-index:75; width:min(380px, 92vw); height:min(540px, 78vh);
+  background:#fff; border-radius:16px; box-shadow:0 24px 60px rgba(18,38,58,.28);
+  display:flex; flex-direction:column; overflow:hidden; border:1px solid var(--line);
+}
+/* FIX: author rule must beat the browser's default [hidden] { display:none } */
+.chat-panel[hidden]{ display:none !important; }
+.chat-head{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:14px 16px; border-bottom:1px solid var(--line); background:#F7FAFC}
+.chat-sub{font-size:.74rem; color:var(--muted)}
+.chat-body{flex:1; overflow-y:auto; padding:14px 16px; display:flex; flex-direction:column; gap:10px}
+.msg{max-width:88%; padding:10px 13px; border-radius:14px; font-size:.87rem; line-height:1.45; white-space:pre-wrap}
+.msg.bot{background:#F2F6F9; border:1px solid var(--line); align-self:flex-start; border-bottom-left-radius:5px}
+.msg.user{background:var(--teal); color:#fff; align-self:flex-end; border-bottom-right-radius:5px}
+.chat-form{display:flex; gap:8px; padding:12px 14px; border-top:1px solid var(--line); background:#F7FAFC}
+.chat-form input{flex:1}
+
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  .app{flex-direction:column}
+  .sidebar{width:100%; flex:0 0 auto; height:auto; position:static; padding:14px 16px; gap:12px}
+  .nav{flex-direction:row; overflow-x:auto; gap:6px; padding-bottom:4px}
+  .nav-item{white-space:nowrap; padding:9px 13px}
+  .sidebar-foot{margin-top:0; border-top:0; padding-top:0}
+  .main{padding:18px 16px 110px}
+  .chat-fab{right:14px; bottom:14px; padding:11px 16px}
+  .chat-panel{right:10px; bottom:10px; left:10px; width:auto}
+}
+@media (max-width:520px){
+  body{font-size:15px}
+  .stat-grid{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+  .mcard-metrics{grid-template-columns:repeat(3,1fr)}
+}
+
+/* ---------- print ---------- */
+@media print{
+  .sidebar, .topbar, .toolbar, .chat-fab, .chat-panel, #toast, .no-print, .tabs, .banner{display:none !important}
+  .app{display:block}
+  .main{padding:0}
+  body{background:#fff}
+  .panel{border:1px solid #ccc; box-shadow:none; break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">PP</div>
+      <div>
+        <div class="brand-name">PlantPilot AI</div>
+        <div class="brand-sub">Your Factory's Intelligent Maintenance Partner</div>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <button class="nav-item" data-action="nav" data-page="overview">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Overview
+      </button>
+      <button class="nav-item" data-action="nav" data-page="machines">
+        <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
+        Machines
+      </button>
+      <button class="nav-item" data-action="nav" data-page="alerts">
+        <svg viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Alerts
+      </button>
+      <button class="nav-item" data-action="nav" data-page="maintenance">
+        <svg viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+        Maintenance &amp; reports
+      </button>
+      <button class="nav-item" data-action="nav" data-page="connections">
+        <svg viewBox="0 0 24 24"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 0 1 0 10h-2"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Connections
+      </button>
+      <button class="nav-item" data-action="nav" data-page="settings">
+        <svg viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        Settings
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <span class="tag-proto">Prototype with simulated data</span>
+      <p style="margin:8px 0 0">No real machines are connected. All readings, alerts and AI text are generated for demonstration.</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar" id="topbar"></header>
+    <div id="view"></div>
+  </main>
+</div>
+
+<button class="chat-fab" id="chatFab" data-action="chat-toggle" aria-expanded="false" aria-controls="chatPanel">
+  <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-3.8-.9L3 21l1.9-4.8A8.4 8.4 0 0 1 4 11.5a8.4 8.4 0 0 1 9-8.4 8.4 8.4 0 0 1 8 8.4z"/></svg>
+  Ask the plant
+</button>
+
+<div class="chat-panel" id="chatPanel" hidden>
+  <div class="chat-head">
+    <div>
+      <strong>Ask the plant</strong>
+      <div class="chat-sub">Simulated assistant · answers come from the sample data</div>
+    </div>
+    <button class="btn btn-sm btn-ghost" data-action="chat-close" aria-label="Close chat">✕</button>
+  </div>
+  <div class="chat-body" id="chatBody" aria-live="polite"></div>
+  <form class="chat-form" id="chatForm">
+    <input id="chatInput" type="text" placeholder="e.g. Why is Pump 03 critical?" aria-label="Ask a question" autocomplete="off" />
+    <button class="btn btn-primary btn-sm" type="submit">Send</button>
+  </form>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   1. UTILITIES
+   ============================================================ */
+const $  = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function fmtNum(v, d){ return Number(v).toFixed(d); }
+function fmtTime(ts){ return new Date(ts).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}); }
+function fmtDay(ts){ return new Date(ts).toLocaleDateString([], {day:'2-digit', month:'short'}); }
+function fmtDateTime(ts){ return new Date(ts).toLocaleString([], {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'}); }
+function fmtDate(ts){ return new Date(ts).toLocaleDateString([], {day:'2-digit', month:'short', year:'numeric'}); }
+function ago(ts){
+  const s = Math.max(0, Math.round((Date.now()-ts)/1000));
+  if(s < 60) return s + ' seconds ago';
+  const m = Math.round(s/60); if(m < 60) return m + ' min ago';
+  const h = Math.round(m/60); if(h < 24) return h + ' h ago';
+  return Math.round(h/24) + ' days ago';
+}
+function mulberry32(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+let toastTimer = null;
+function toast(msg){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+/* ============================================================
+   2. TIME CONSTANTS
+   ============================================================ */
+const NOW0 = Date.now();
+const MIN = 60 * 1000;
+const HOUR = 60 * MIN;
+const DAY = 24 * HOUR;
+const WEEK = 7 * DAY;
+const STEP_MS = 5 * MIN;
+const POINTS = Math.floor(WEEK / STEP_MS);
+
+/* ============================================================
+   3. MACHINE DEFINITIONS
+   ============================================================ */
+const MACHINE_DEFS = [
+  {
+    id:'CM-01', name:'Conveyor Motor 01', category:'Motor',
+    manufacturer:'Siemens', model:'1LE1 132 S', installDate:'2019-04-12', location:'Line 1 – Packing',
+    status:'attention', health:74, seed:11, baseHours:12312, serviceDays:5,
+    limits:{ voltageMin:380, voltageMax:440, current:7.0, temperature:70, vibration:4.5 },
+    base:{ voltage:415, current:4.2, temperature:38, vibration:1.8, rpm:1475 },
+    drift:{ voltage:0, current:0.9, temperature:14, vibration:1.6, rpm:-8 }
+  },
+  {
+    id:'CO-02', name:'Compressor 02', category:'Compressor',
+    manufacturer:'Atlas Copco', model:'GA 37 VSD', installDate:'2018-09-03', location:'Utilities Room',
+    status:'normal', health:93, seed:22, baseHours:20140, serviceDays:3,
+    limits:{ voltageMin:380, voltageMax:440, current:14.0, temperature:85, vibration:3.5 },
+    base:{ voltage:414, current:9.8, temperature:62, vibration:1.4, rpm:2960 },
+    drift:{ voltage:0, current:0.2, temperature:2, vibration:0.1, rpm:-5 }
+  },
+  {
+    id:'PU-03', name:'Pump 03', category:'Pump',
+    manufacturer:'Grundfos', model:'CR 32-4', installDate:'2020-06-18', location:'Cooling Loop A',
+    status:'critical', health:42, seed:33, baseHours:9870, serviceDays:12,
+    limits:{ voltageMin:380, voltageMax:440, current:13.5, temperature:70, vibration:4.5 },
+    base:{ voltage:413, current:12.0, temperature:45, vibration:2.2, rpm:2950 },
+    drift:{ voltage:0, current:2.5, temperature:33, vibration:4.6, rpm:-40 }
+  },
+  {
+    id:'CN-01', name:'CNC Machine 01', category:'CNC',
+    manufacturer:'DMG MORI', model:'NLX 2500', installDate:'2017-11-02', location:'Machining Cell 1',
+    status:'offline', health:null, seed:44, baseHours:31200, serviceDays:20,
+    limits:{ voltageMin:380, voltageMax:440, current:20.0, temperature:75, vibration:3.0 },
+    base:{ voltage:412, current:8.4, temperature:44, vibration:1.3, rpm:8000 },
+    drift:{ voltage:0, current:0, temperature:0, vibration:0, rpm:0 }
+  },
+  {
+    id:'FN-04', name:'Industrial Fan 04', category:'Fan',
+    manufacturer:'ebm-papst', model:'R3G 450', installDate:'2021-03-29', location:'Roof Plant Room',
+    status:'normal', health:96, seed:55, baseHours:7410, serviceDays:30,
+    limits:{ voltageMin:380, voltageMax:440, current:9.0, temperature:65, vibration:3.0 },
+    base:{ voltage:416, current:6.2, temperature:40, vibration:1.1, rpm:1180 },
+    drift:{ voltage:0, current:0.1, temperature:1.5, vibration:0.05, rpm:0 }
+  }
+];
+
+/* ============================================================
+   4. HISTORY GENERATION
+   ============================================================ */
+function buildHistory(def){
+  const rand = mulberry32(def.seed || 7);
+  const offline = def.status === 'offline';
+  const end = offline ? NOW0 - 3 * HOUR : NOW0;
+  const start = NOW0 - WEEK;
+  const n = Math.max(0, Math.floor((end - start) / STEP_MS));
+  const arr = [];
+  for (let i = 0; i < n; i++){
+    const t = start + i * STEP_MS;
+    const f = clamp((t - (end - DAY)) / DAY, 0, 1);
+    const wob = Math.sin(i / 17) * 0.6 + Math.sin(i / 41) * 0.4;
+    const j = rand() - 0.5;
+
+    const voltage     = def.base.voltage     + def.drift.voltage     * f + j * 2.4 + wob * 1.4;
+    const current     = def.base.current     + def.drift.current     * f + j * def.base.current * 0.03 + wob * def.base.current * 0.018;
+    const temperature = def.base.temperature + def.drift.temperature * f + j * 1.1 + wob * 0.7;
+    const vibration   = def.base.vibration   + def.drift.vibration   * f + j * 0.10 + wob * 0.045;
+    const rpm         = def.base.rpm         + def.drift.rpm         * f + j * 6 + wob * 4;
+    const power       = voltage * current * 0.0014;
+    const hours       = def.baseHours + i * STEP_MS / HOUR;
+
+    arr.push({ t, voltage, current, temperature, vibration, rpm, power, hours });
+  }
+  return arr;
+}
+
+let machines = MACHINE_DEFS.map(def => {
+  const history = buildHistory(def);
+  const last = history[history.length - 1];
+  const current = {
+    voltage:     +last.voltage.toFixed(1),
+    current:     +last.current.toFixed(2),
+    temperature: +last.temperature.toFixed(1),
+    vibration:   +last.vibration.toFixed(2),
+    rpm:         Math.round(last.rpm),
+    power:       +last.power.toFixed(2),
+    hours:       Math.round(last.hours)
+  };
+  return Object.assign({}, def, {
+    history: history,
+    current: current,
+    serviceDue: NOW0 + def.serviceDays * DAY,
+    lastSeen: def.status === 'offline' ? NOW0 - 3 * HOUR : Date.now()
+  });
+});
+
+function machineById(id){ return machines.find(m => m.id === id); }
+
+/* ============================================================
+   5. ALERTS WITH AI ANALYSIS
+   ============================================================ */
+const ALERTS = [
+  {
+    id:'AL-1042', machineId:'PU-03', severity:'critical', status:'open',
+    raisedAt: NOW0 - 2 * HOUR,
+    title:'High vibration and temperature',
+    reason:'Vibration has been above the limit of 4.5 mm/s and temperature above 70 °C for more than 2 hours.',
+    readings:[['Vibration','6.8 mm/s','limit 4.5'],['Temperature','78 °C','limit 70'],['Current','14.5 A','limit 13.5']],
+    ai:{
+      changes:[
+        {label:'Vibration',   base:'2.2 mm/s', cur:'6.8 mm/s', delta:'+209%'},
+        {label:'Temperature', base:'45 °C',    cur:'78 °C',    delta:'+73%'},
+        {label:'Current',     base:'12.0 A',   cur:'14.5 A',   delta:'+21%'}
+      ],
+      causes:[
+        'Bearing wear or damage on the drive end',
+        'Cavitation caused by low suction pressure',
+        'Shaft misalignment after the last service',
+        'Lubrication breakdown in the bearing housing'
+      ],
+      evidence:[
+        'Vibration rose steadily over the last 18 hours, not in a single spike.',
+        'Temperature rose at the same time as vibration.',
+        'Current is above the configured limit of 13.5 A.',
+        'All 288 expected samples were received in the last 24 hours.'
+      ],
+      similar:'Pump 02 – bearing replaced after a similar vibration and temperature rise (08 Nov 2024). Bearing wear was confirmed on inspection.',
+      manual:'Maintenance Manual – Section 7.3 "Centrifugal pump vibration limits" and Section 7.5 "Bearing inspection".',
+      strength:'High',
+      inspection:'Stop the pump at the next safe opportunity. Check bearing temperature by hand, inspect grease condition, check coupling alignment and suction pressure. Measure radial play before replacing any part.',
+      verification:'Technician verification required before any part is replaced.',
+      model:'plantpilot-anomaly v0.9.3 (prototype)',
+      quality:'Good – 288 of 288 expected samples received in the last 24 hours.'
+    }
+  },
+  {
+    id:'AL-1041', machineId:'CM-01', severity:'warning', status:'open',
+    raisedAt: NOW0 - 5 * HOUR,
+    title:'Current and temperature above baseline',
+    reason:'Current rose from 4.2 A to 5.1 A and temperature from 38 °C to 52 °C over the last day.',
+    readings:[['Current','5.1 A','limit 7.0'],['Temperature','52 °C','limit 70'],['Vibration','3.4 mm/s','limit 4.5']],
+    ai:{
+      changes:[
+        {label:'Current',     base:'4.2 A',    cur:'5.1 A',    delta:'+21%'},
+        {label:'Temperature', base:'38 °C',    cur:'52 °C',    delta:'+37%'},
+        {label:'Vibration',   base:'1.8 mm/s', cur:'3.4 mm/s', delta:'+89%'}
+      ],
+      causes:[
+        'Insufficient bearing lubrication',
+        'Belt tension too tight or belt slipping',
+        'Higher mechanical load on the conveyor',
+        'Early bearing wear'
+      ],
+      evidence:[
+        'All three readings rose together over the last 24 hours.',
+        'The machine is still inside its configured limits, but the trend is upward.',
+        'The same pattern was seen before the February lubrication incident.',
+        'Data quality is good: 288 of 288 expected samples received.'
+      ],
+      similar:'Conveyor Motor 01 – insufficient lubrication (14 Feb 2025). Re-greasing returned vibration to 1.8 mm/s.',
+      manual:'Maintenance Manual – Section 4.2 "Motor lubrication intervals" and Section 4.4 "Belt tension check".',
+      strength:'Medium',
+      inspection:'Re-grease both bearings, check belt tension at mid-span, and confirm the conveyor load has not changed. Record vibration after 10 minutes of running.',
+      verification:'Technician verification required before any part is replaced.',
+      model:'plantpilot-anomaly v0.9.3 (prototype)',
+      quality:'Good – 288 of 288 expected samples received in the last 24 hours.'
+    }
+  },
+  {
+    id:'AL-1040', machineId:'CN-01', severity:'offline', status:'open',
+    raisedAt: NOW0 - 3 * HOUR,
+    title:'No data received from machine',
+    reason:'The machine controller has not sent any readings for 3 hours. The last known state was running.',
+    readings:[['Last current','8.4 A','—'],['Last temperature','44 °C','—'],['Last vibration','1.3 mm/s','—']],
+    ai:{
+      insufficient:true,
+      text:'Insufficient evidence. No readings have been received for 3 hours, so no change can be measured and no cause can be suggested. Check the network connection and the controller power supply first.'
+    }
+  },
+  {
+    id:'AL-1039', machineId:'CO-02', severity:'info', status:'open',
+    raisedAt: NOW0 - 9 * HOUR,
+    title:'Air filter service due in 3 days',
+    reason:'The scheduled air filter replacement falls due in 3 days. Current readings are normal.',
+    readings:[['Temperature','64 °C','limit 85'],['Current','10.0 A','limit 14.0'],['Vibration','1.5 mm/s','limit 3.5']],
+    ai:{
+      changes:[
+        {label:'Temperature', base:'62 °C',    cur:'64 °C',    delta:'+3%'},
+        {label:'Current',     base:'9.8 A',    cur:'10.0 A',   delta:'+2%'},
+        {label:'Vibration',   base:'1.4 mm/s', cur:'1.5 mm/s', delta:'+7%'}
+      ],
+      causes:['Scheduled service interval reached','Gradual dust build-up in the filter element'],
+      evidence:[
+        'Running hours are close to the 2,000-hour filter service interval.',
+        'All readings are inside their limits.',
+        'No abnormal trend in the last 24 hours.'
+      ],
+      similar:'Compressor 02 – air filter replaced on schedule (last service 30 days ago). Differential pressure returned to normal.',
+      manual:'Maintenance Manual – Section 3.2 "Air filter service".',
+      strength:'Medium',
+      inspection:'Replace the air filter element at the next planned stop and reset the differential pressure indicator.',
+      verification:'Technician verification required before any part is replaced.',
+      model:'plantpilot-anomaly v0.9.3 (prototype)',
+      quality:'Good – 288 of 288 expected samples received in the last 24 hours.'
+    }
+  },
+  {
+    id:'AL-1038', machineId:'FN-04', severity:'info', status:'open',
+    raisedAt: NOW0 - 26 * HOUR,
+    title:'Bearing inspection recommended',
+    reason:'Running hours are approaching the 4,000-hour bearing inspection interval.',
+    readings:[['Temperature','41.5 °C','limit 65'],['Vibration','1.15 mm/s','limit 3.0'],['Current','6.3 A','limit 9.0']],
+    ai:{
+      changes:[
+        {label:'Temperature', base:'40 °C',    cur:'41.5 °C',  delta:'+4%'},
+        {label:'Vibration',   base:'1.1 mm/s', cur:'1.15 mm/s', delta:'+5%'},
+        {label:'Current',     base:'6.2 A',    cur:'6.3 A',    delta:'+2%'}
+      ],
+      causes:['Scheduled inspection interval reached'],
+      evidence:[
+        'Readings are stable and well inside their limits.',
+        'The recommendation comes from the running-hour interval, not from an anomaly.'
+      ],
+      similar:'Industrial Fan 04 – bearing inspection completed (14 days ago). No wear found.',
+      manual:'Maintenance Manual – Section 5.1 "Fan bearing inspection".',
+      strength:'Medium',
+      inspection:'Listen for grinding, check for grease leakage and confirm the fan is balanced.',
+      verification:'Technician verification required before any part is replaced.',
+      model:'plantpilot-anomaly v0.9.3 (prototype)',
+      quality:'Good – 288 of 288 expected samples received in the last 24 hours.'
+    }
+  },
+  {
+    id:'AL-1037', machineId:'PU-03', severity:'warning', status:'acknowledged',
+    raisedAt: NOW0 - 20 * HOUR,
+    title:'Vibration rising above 3.0 mm/s',
+    reason:'Vibration passed 3.0 mm/s during the night and has continued to rise.',
+    readings:[['Vibration','4.1 mm/s','limit 4.5'],['Temperature','61 °C','limit 70'],['Current','13.1 A','limit 13.5']],
+    ackedBy:'L. Rossi', ackedAt: NOW0 - 19 * HOUR,
+    ai:{
+      changes:[
+        {label:'Vibration',   base:'2.2 mm/s', cur:'4.1 mm/s', delta:'+86%'},
+        {label:'Temperature', base:'45 °C',    cur:'61 °C',    delta:'+36%'},
+        {label:'Current',     base:'12.0 A',   cur:'13.1 A',   delta:'+9%'}
+      ],
+      causes:['Bearing wear','Lubrication breakdown','Cavitation'],
+      evidence:[
+        'Vibration rose slowly across 6 hours.',
+        'Temperature followed the same upward trend.',
+        'All readings were still inside their limits at the time of the alert.'
+      ],
+      similar:'Pump 02 – bearing replaced after a similar vibration rise (08 Nov 2024).',
+      manual:'Maintenance Manual – Section 7.3 "Centrifugal pump vibration limits".',
+      strength:'Medium',
+      inspection:'Plan an inspection at the next safe stop and monitor vibration every hour.',
+      verification:'Technician verification required before any part is replaced.',
+      model:'plantpilot-anomaly v0.9.3 (prototype)',
+      quality:'Good – 288 of 288 expected samples received in the last 24 hours.'
+    }
+  },
+  {
+    id:'AL-1036', machineId:'CM-01', severity:'warning', status:'resolved',
+    raisedAt: NOW0 - 121 * DAY, resolvedAt: NOW0 - 120 * DAY, resolvedBy:'M. Okafor',
+    title:'Temperature above baseline',
+    reason:'Temperature rose from 38 °C to 49 °C over two days.',
+    readings:[['Temperature','49 °C','limit 70'],['Vibration','2.9 mm/s','limit 4.5']],
+    ai:{
+      changes:[
+        {label:'Temperature', base:'38 °C',    cur:'49 °C',    delta:'+29%'},
+        {label:'Vibration',   base:'1.8 mm/s', cur:'2.9 mm/s', delta:'+61%'}
+      ],
+      causes:['Insufficient bearing lubrication','Belt tension too tight'],
+      evidence:['Temperature and vibration rose together.','The machine had not been greased for 2,100 running hours.'],
+      similar:'No earlier similar incident on this machine.',
+      manual:'Maintenance Manual – Section 4.2 "Motor lubrication intervals".',
+      strength:'Medium',
+      inspection:'Re-grease the bearings and check belt tension.',
+      verification:'Technician verification required before any part is replaced.',
+      model:'plantpilot-anomaly v0.9.3 (prototype)',
+      quality:'Good – 288 of 288 expected samples received in the last 24 hours.'
+    }
+  }
+];
+
+/* ============================================================
+   6. MAINTENANCE RECORDS, FEEDBACK, DOCUMENTS
+   ============================================================ */
+const RECORDS = [
+  { id:'MR-2206', machineId:'CM-01', date: NOW0 - 120 * DAY,
+    observation:'Slight noise from the drive-end bearing.',
+    cause:'Insufficient lubrication', parts:'Grease – 1 cartridge',
+    action:'Re-greased both bearings, checked belt tension', downtime:0.5,
+    result:'Noise gone. Vibration back to 1.8 mm/s.', verified:true },
+  { id:'MR-2205', machineId:'CM-01', date: NOW0 - 90 * DAY,
+    observation:'Belt slipping under load.', cause:'Worn belt',
+    parts:'V-belt SPZ 1250', action:'Replaced belt and re-tensioned', downtime:1.5,
+    result:'No slip under full load.', verified:true },
+  { id:'MR-2204', machineId:'PU-03', date: NOW0 - 60 * DAY,
+    observation:'Mechanical seal weeping at the shaft.',
+    cause:'Worn seal face', parts:'Mechanical seal kit',
+    action:'Replaced the mechanical seal', downtime:3.5,
+    result:'No leak after restart. Vibration 2.2 mm/s.', verified:true },
+  { id:'MR-2203', machineId:'CO-02', date: NOW0 - 30 * DAY,
+    observation:'Air filter differential pressure high.',
+    cause:'Dust build-up', parts:'Air filter element',
+    action:'Replaced the filter element and reset the indicator', downtime:1.0,
+    result:'Differential pressure normal.', verified:true },
+  { id:'MR-2202', machineId:'FN-04', date: NOW0 - 14 * DAY,
+    observation:'Belt guard loose.', cause:'Loose fasteners', parts:'None',
+    action:'Tightened fasteners and checked alignment', downtime:0.25,
+    result:'Guard secure.', verified:false },
+  { id:'MR-2201', machineId:'CN-01', date: NOW0 - 7 * DAY,
+    observation:'Spindle stopped. Controller shows alarm E-204.',
+    cause:'Not yet determined', parts:'Pending',
+    action:'Awaiting technician – machine is offline', downtime:72,
+    result:'Open. No production since.', verified:false }
+];
+
+const FEEDBACK = [
+  { alertId:'AL-1036', machineId:'CM-01', value:'confirmed', by:'M. Okafor', at: NOW0 - 120 * DAY,
+    note:'Grease was dry. Confirmed.' },
+  { alertId:'AL-1039', machineId:'CO-02', value:'inconclusive', by:'L. Rossi', at: NOW0 - 29 * DAY,
+    note:'Filter was replaced before the inspection.' }
+];
+
+const DOCS = [
+  { id:'D1', machineId:'CM-01', title:'Motor lubrication schedule', section:'Manual Section 4.2',
+    body:'Re-grease the drive-end and non-drive-end bearings every 2,000 running hours or every 6 months, whichever comes first. Use a lithium-complex grease. Do not over-grease: excess grease raises bearing temperature by 5–10 °C. After greasing, run the motor for 10 minutes and record the vibration reading.' },
+  { id:'D2', machineId:'CM-01', title:'Belt tension check', section:'Manual Section 4.4',
+    body:'Check belt tension at every service. Deflection at mid-span should be 10–12 mm with moderate thumb pressure. A slipping belt raises current without a matching load increase.' },
+  { id:'D3', machineId:'PU-03', title:'Centrifugal pump vibration limits', section:'Manual Section 7.3',
+    body:'Normal vibration is below 2.8 mm/s RMS. Between 2.8 and 4.5 mm/s, inspect at the next planned stop. Above 4.5 mm/s, stop the pump at the next safe opportunity and check bearings, coupling alignment and suction pressure. Above 7.1 mm/s, stop immediately.' },
+  { id:'D4', machineId:'PU-03', title:'Bearing inspection', section:'Manual Section 7.5',
+    body:'Isolate the pump, lock out the supply and confirm zero energy. Remove the bearing cover and check grease colour and texture. Dark or gritty grease indicates wear. Measure radial play with a dial gauge; replace the bearing if play exceeds 0.10 mm.' },
+  { id:'D5', machineId:'CO-02', title:'Air filter service', section:'Manual Section 3.2',
+    body:'Replace the air filter element every 2,000 hours or when differential pressure exceeds 0.15 bar. Reset the differential pressure indicator after replacement.' },
+  { id:'D6', machineId:'FN-04', title:'Fan bearing inspection', section:'Manual Section 5.1',
+    body:'Inspect fan bearings every 4,000 running hours. Listen for grinding, check for grease leakage and confirm the fan is balanced. Vibration above 3.0 mm/s requires a dynamic balance check.' },
+  { id:'D7', machineId:'CN-01', title:'Controller alarm E-204', section:'Manual Section 9.1',
+    body:'E-204 indicates a loss of communication with the machine controller. Check the network cable and the controller power supply. If the controller is running but the network is down, data will not be recorded.' }
+];
+
+/* ============================================================
+   7. CONNECTIONS
+   ============================================================ */
+const CONNECTIONS = [
+  {
+    id:'CON-1', name:'Modbus RTU – Line 1 gateway', protocol:'Modbus RTU',
+    endpoint:'COM3 · 9600 8N1 · Slave 1', status:'connected', poll:5,
+    last: NOW0 - 6 * 1000, note:'Simulated gateway. Read-only.',
+    tags:[
+      {tag:'Motor current',   addr:'HR 40001', unit:'A',     machine:'CM-01', ok:true},
+      {tag:'Motor temperature', addr:'HR 40002', unit:'°C',  machine:'CM-01', ok:true},
+      {tag:'Motor vibration', addr:'HR 40003', unit:'mm/s',  machine:'CM-01', ok:true},
+      {tag:'Motor speed',     addr:'HR 40004', unit:'rpm',   machine:'CM-01', ok:true}
+    ]
+  },
+  {
+    id:'CON-2', name:'Modbus TCP – Compressor', protocol:'Modbus TCP',
+    endpoint:'192.168.10.21:502 · Unit 1', status:'connected', poll:10,
+    last: NOW0 - 11 * 1000, note:'Simulated connection. Read-only.',
+    tags:[
+      {tag:'Discharge temperature', addr:'40011', unit:'°C', machine:'CO-02', ok:true},
+      {tag:'Motor current',         addr:'40012', unit:'A',  machine:'CO-02', ok:true},
+      {tag:'Filter differential pressure', addr:'40013', unit:'bar', machine:'CO-02', ok:true},
+      {tag:'Running hours',         addr:'40014', unit:'h',  machine:'CO-02', ok:true}
+    ]
+  },
+  {
+    id:'CON-3', name:'OPC UA – CNC controller', protocol:'OPC UA',
+    endpoint:'opc.tcp://cnc01:4840 · ns=2;s=Machine01', status:'disconnected', poll:5,
+    last: NOW0 - 3 * HOUR, note:'Simulated. No data for 3 hours – this is why CNC Machine 01 is offline.',
+    tags:[
+      {tag:'Spindle speed',   addr:'ns=2;s=RPM',    unit:'rpm',  machine:'CN-01', ok:false},
+      {tag:'Spindle current', addr:'ns=2;s=AMP',    unit:'A',    machine:'CN-01', ok:false},
+      {tag:'Spindle temperature', addr:'ns=2;s=TEMP', unit:'°C', machine:'CN-01', ok:false},
+      {tag:'Alarm code',      addr:'ns=2;s=ALARM',  unit:'—',    machine:'CN-01', ok:false}
+    ]
+  },
+  {
+    id:'CON-4', name:'Siemens PLC – Pump station', protocol:'Siemens PLC (S7-1200)',
+    endpoint:'192.168.10.31 · Rack 0 Slot 1 · DB10', status:'connected', poll:5,
+    last: NOW0 - 4 * 1000, note:'Simulated S7 connection. Read-only.',
+    tags:[
+      {tag:'Pump current',     addr:'DB10.DBD0', unit:'A',    machine:'PU-03', ok:true},
+      {tag:'Bearing temperature', addr:'DB10.DBD4', unit:'°C', machine:'PU-03', ok:true},
+      {tag:'Vibration',        addr:'DB10.DBD8', unit:'mm/s', machine:'PU-03', ok:true},
+      {tag:'Suction pressure', addr:'DB10.DBD12', unit:'bar', machine:'PU-03', ok:true}
+    ]
+  },
+  {
+    id:'CON-5', name:'Retrofit sensor unit – Roof fan', protocol:'Retrofit sensor unit',
+    endpoint:'LoRa gateway 1 · Node 0x2A', status:'faulty', poll:15,
+    last: NOW0 - 22 * 1000, note:'Simulated retrofit node. One sensor reports a faulty status.',
+    tags:[
+      {tag:'Fan vibration',   addr:'Node 0x2A / ch1', unit:'mm/s', machine:'FN-04', ok:true},
+      {tag:'Fan temperature', addr:'Node 0x2A / ch2', unit:'°C',   machine:'FN-04', ok:true},
+      {tag:'Fan current',     addr:'Node 0x2A / ch3', unit:'A',    machine:'FN-04', ok:true},
+      {tag:'Bearing temperature', addr:'Node 0x2A / ch4', unit:'°C', machine:'FN-04', ok:false}
+    ]
+  }
+];
+
+/* ============================================================
+   8. APPLICATION STATE
+   ============================================================ */
+const state = {
+  page: 'overview',
+  machineId: null,
+  machineTab: 'live',
+  range: '24h',
+  paused: false,
+  role: 'Administrator',
+  search: '',
+  filter: 'all',
+  alertFilter: 'all',
+  assignFor: null,
+  mtab: 'records',
+  reportType: 'daily',
+  reportMachine: 'all',
+  reportPeriod: '24h',
+  currentReport: null,
+  retention: '90',
+  storage: 'local',
+  guide: true,
+  modal: null,
+  chatOpen: false,
+  chat: [
+    { role:'bot', text:'Hello. I am the simulated PlantPilot assistant. I answer from the sample data only.\n\nTry: "Why is Pump 03 critical?", "Which machines need attention?", "What is the factory health score?", or "Show active alerts".' }
+  ],
+  redrawCharts: null
+};
+
+const TECHNICIANS = ['M. Okafor', 'L. Rossi', 'S. Chen', 'A. Patel'];
+
+const activity = [
+  { t: NOW0 - 3 * HOUR, role:'System',  text:'CNC Machine 01 stopped sending data. Offline alert AL-1040 raised.' },
+  { t: NOW0 - 2 * HOUR, role:'System',  text:'Critical alert AL-1042 raised for Pump 03 (high vibration and temperature).' },
+  { t: NOW0 - 19 * HOUR, role:'Operator', text:'Alert AL-1037 acknowledged by L. Rossi. Not resolved.' }
+];
+
+function logActivity(text){
+  activity.unshift({ t: Date.now(), role: state.role, text: text });
+  if (activity.length > 60) activity.pop();
+}
+
+/* ============================================================
+   9. ROLES / PERMISSIONS
+   ============================================================ */
+const ROLES = {
+  'Administrator':       { ack:true, assign:true, resolve:true, editMachine:true, settings:true },
+  'Plant Manager':       { ack:true, assign:true, resolve:true, editMachine:true, settings:true },
+  'Maintenance Engineer':{ ack:true, assign:true, resolve:true, editMachine:true, settings:false },
+  'Operator':            { ack:true, assign:false, resolve:false, editMachine:false, settings:false }
+};
+
+function can(action){
+  const r = ROLES[state.role] || ROLES['Operator'];
+  return !!r[action];
+}
+
+function requirePermission(action, label){
+  if (can(action)) return true;
+  toast('Not permitted for the ' + state.role + ' role (demonstration). ' + label);
+  return false;
+}
+
+/* ============================================================
+   10. STATUS HELPERS
+   ============================================================ */
+const STATUS_META = {
+  normal:    { label:'Normal',    cls:'st-normal' },
+  attention: { label:'Attention', cls:'st-attention' },
+  critical:  { label:'Critical',  cls:'st-critical' },
+  offline:   { label:'Offline',   cls:'st-offline' }
+};
+function statusPill(s){
+  const m = STATUS_META[s] || STATUS_META.offline;
+  return '<span class="pill ' + m.cls + '"><span class="dot"></span>' + m.label + '</span>';
+}
+const SEV_META = {
+  critical:{ label:'Critical',    cls:'sev-critical' },
+  warning: { label:'Warning',     cls:'sev-warning' },
+  info:    { label:'Information', cls:'sev-info' },
+  offline: { label:'Offline',     cls:'sev-offline' }
+};
+function sevPill(s){
+  const m = SEV_META[s] || SEV_META.info;
+  return '<span class="pill ' + m.cls + '">' + m.label + '</span>';
+}
+function alertStatusPill(a){
+  if (a.status === 'resolved')   return '<span class="pill alert-status res">Resolved</span>';
+  if (a.status === 'acknowledged') return '<span class="pill alert-status ack">Acknowledged</span>';
+  return '<span class="pill alert-status">Open</span>';
+}
+
+/* ============================================================
+   11. CHART HELPERS
+   ============================================================ */
+function chartSVG(series, opts){
+  opts = opts || {};
+  const W = 640, H = 190;
+  const pad = { l:52, r:14, t:16, b:28 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+
+  const pts = series.filter(p => p.v != null && isFinite(p.v));
+  if (pts.length < 2){
+    return '<div class="chart-empty">Not enough data to draw this chart.</div>';
+  }
+
+  const vals = pts.map(p => p.v);
+  if (opts.limit != null) vals.push(opts.limit);
+  let mn = Math.min.apply(null, vals);
+  let mx = Math.max.apply(null, vals);
+  if (mn === mx){ mn -= 1; mx += 1; }
+  const padV = (mx - mn) * 0.15;
+  mn -= padV; mx += padV;
+
+  const t0 = pts[0].t, t1 = pts[pts.length - 1].t;
+  const span = (t1 - t0) || 1;
+  const X = t => pad.l + ((t - t0) / span) * pw;
+  const Y = v => pad.t + ph - ((v - mn) / (mx - mn)) * ph;
+
+  let draw = pts;
+  if (pts.length > 180){
+    const step = Math.ceil(pts.length / 180);
+    draw = pts.filter((p, i) => i % step === 0 || i === pts.length - 1);
+  }
+
+  let d = '';
+  draw.forEach((p, i) => {
+    d += (i ? ' L ' : 'M ') + X(p.t).toFixed(1) + ' ' + Y(p.v).toFixed(1);
+  });
+  const area = d
+    + ' L ' + X(draw[draw.length - 1].t).toFixed(1) + ' ' + (pad.t + ph).toFixed(1)
+    + ' L ' + X(draw[0].t).toFixed(1) + ' ' + (pad.t + ph).toFixed(1) + ' Z';
+
+  let yTicks = '';
+  for (let i = 0; i <= 4; i++){
+    const v = mn + (mx - mn) * (i / 4);
+    const y = Y(v);
+    yTicks += '<line x1="' + pad.l + '" y1="' + y.toFixed(1) + '" x2="' + (W - pad.r) + '" y2="' + y.toFixed(1) + '" stroke="#E6EDF1" stroke-width="1"/>';
+    yTicks += '<text x="' + (pad.l - 8) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" class="axis-text">' + fmtNum(v, opts.decimals == null ? 1 : opts.decimals) + '</text>';
+  }
+
+  let xTicks = '';
+  for (let i = 0; i <= 3; i++){
+    const t = t0 + (t1 - t0) * (i / 3);
+    const x = X(t);
+    const anchor = i === 0 ? 'start' : (i === 3 ? 'end' : 'middle');
+    const label = opts.xFormat ? opts.xFormat(t) : fmtTime(t);
+    xTicks += '<text x="' + x.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="' + anchor + '" class="axis-text">' + esc(label) + '</text>';
+  }
+
+  let limitLine = '';
+  if (opts.limit != null){
+    const ly = Y(opts.limit);
+    limitLine = '<line x1="' + pad.l + '" y1="' + ly.toFixed(1) + '" x2="' + (W - pad.r) + '" y2="' + ly.toFixed(1) + '" stroke="#B91C1C" stroke-width="1.5" stroke-dasharray="5 4"/>'
+      + '<text x="' + (W - pad.r) + '" y="' + (ly - 5).toFixed(1) + '" text-anchor="end" class="axis-text limit-text">Limit ' + fmtNum(opts.limit, 1) + '</text>';
+  }
+
+  const color = opts.color || '#0F766E';
+  return '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(opts.label || 'Line chart') + '">'
+    + yTicks
+    + '<path d="' + area + '" fill="' + color + '18" stroke="none"/>'
+    + '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>'
+    + limitLine
+    + xTicks
+    + '</svg>';
+}
+
+function barChartSVG(items, opts){
+  opts = opts || {};
+  const W = 640, H = 190;
+  const pad = { l:52, r:14, t:16, b:34 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  if (!items.length) return '<div class="chart-empty">No data for this chart.</div>';
+
+  const max = Math.max.apply(null, items.map(i => i.v)) || 1;
+  const bw = pw / items.length;
+  const barW = Math.max(2, Math.min(26, bw * 0.68));
+  let bars = '', labels = '';
+  const labelEvery = Math.ceil(items.length / 12);
+
+  items.forEach(function(it, i){
+    const h = (it.v / max) * ph;
+    const x = pad.l + i * bw + (bw - barW) / 2;
+    const y = pad.t + ph - h;
+    bars += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2" fill="' + (opts.color || '#0F766E') + '"/>';
+    if (i % labelEvery === 0){
+      labels += '<text x="' + (pad.l + i * bw + bw / 2).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" class="axis-text">' + esc(it.label) + '</text>';
+    }
+  });
+
+  let yt = '';
+  for (let i = 0; i <= 4; i++){
+    const v = max * (i / 4);
+    const y = pad.t + ph - (v / max) * ph;
+    yt += '<line x1="' + pad.l + '" y1="' + y.toFixed(1) + '" x2="' + (W - pad.r) + '" y2="' + y.toFixed(1) + '" stroke="#E6EDF1"/>';
+    yt += '<text x="' + (pad.l - 8) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" class="axis-text">' + v.toFixed(1) + '</text>';
+  }
+
+  return '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(opts.label || 'Bar chart') + '">'
+    + yt + bars + labels + '</svg>';
+}
+
+function seriesFor(m, metric, rangeMs){
+  const cutoff = Date.now() - rangeMs;
+  const pts = [];
+  for (let i = 0; i < m.history.length; i++){
+    const r = m.history[i];
+    if (r.t >= cutoff) pts.push({ t: r.t, v: r[metric] });
+  }
+  if (m.status !== 'offline'){
+    pts.push({ t: Date.now(), v: m.current[metric] });
+  }
+  return pts;
+}
+
+const RANGE_MS = { '1h': HOUR, '6h': 6 * HOUR, '24h': DAY, '7d': 7 * DAY };
+
+/* ============================================================
+   12. LIVE VALUE HELPERS
+   ============================================================ */
+function lv(m, metric, decimals, unit){
+  const v = Number(m.current[metric]).toFixed(decimals);
+  return '<span class="live" data-live-machine="' + m.id + '" data-live-metric="' + metric + '" data-decimals="' + decimals + '">' + v + '</span>'
+    + (unit ? ' <span class="unit">' + unit + '</span>' : '');
+}
+
+function updateLiveValues(){
+  $$('[data-live-machine]').forEach(function(el){
+    const m = machineById(el.dataset.liveMachine);
+    if (!m) return;
+    const d = parseInt(el.dataset.decimals || '0', 10);
+    el.textContent = Number(m.current[el.dataset.liveMetric]).toFixed(d);
+  });
+}
+
+/* ============================================================
+   13. LIVE TICK
+   ============================================================ */
+let tickCount = 0;
+function tick(){
+  if (state.paused) return;
+  tickCount++;
+
+  machines.forEach(function(m){
+    if (m.status === 'offline') return;
+    const c = m.current;
+    const j = function(){ return Math.random() - 0.5; };
+
+    c.voltage     = clamp(c.voltage + j() * 1.1, 0, 999);
+    c.current     = Math.max(0.05, c.current + j() * 0.06);
+    c.temperature = Math.max(0, c.temperature + j() * 0.45);
+    c.vibration   = Math.max(0, c.vibration + j() * 0.05);
+    c.rpm         = Math.max(0, Math.round(c.rpm + j() * 7));
+    c.power       = +(c.voltage * c.current * 0.0014).toFixed(2);
+    c.hours       = c.hours + (5 / 3600);
+    m.lastSeen    = Date.now();
+  });
+
+  updateLiveValues();
+  if (typeof state.redrawCharts === 'function') state.redrawCharts();
+}
+
+/* ============================================================
+   14. NAVIGATION / TOPBAR
+   ============================================================ */
+const PAGE_TITLES = {
+  overview: 'Overview',
+  machines: 'Machines',
+  alerts: 'Alerts',
+  maintenance: 'Maintenance & reports',
+  connections: 'Connections',
+  settings: 'Settings'
+};
+
+function topbarHTML(){
+  let title = PAGE_TITLES[state.page] || 'Overview';
+  if (state.page === 'machines' && state.machineId){
+    const m = machineById(state.machineId);
+    if (m) title = m.name;
+  }
+  return '<div>'
+    + '<h1 class="page-title">' + esc(title) + '</h1>'
+    + '<p class="page-sub">Prototype with simulated data · ' + esc(state.role) + '</p>'
+    + '</div>'
+    + '<div class="topbar-right">'
+    +   '<span class="live-indicator' + (state.paused ? ' paused' : '') + '"><span class="dot"></span>'
+    +     (state.paused ? 'Live updates paused' : 'Live updates on · every 5 s') + '</span>'
+    +   '<button class="btn btn-outline btn-sm" data-action="toggle-pause">' + (state.paused ? 'Resume' : 'Pause') + '</button>'
+    +   '<button class="btn btn-ghost btn-sm" data-action="open-guide">First-time guide</button>'
+    + '</div>';
+}
+
+function renderNavActive(){
+  $$('.nav-item').forEach(function(b){
+    const active = b.dataset.page === state.page;
+    b.classList.toggle('active', active);
+    if (active) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
+}
+
+/* ============================================================
+   15. OVERVIEW
+   ============================================================ */
+function factoryHealth(){
+  const on = machines.filter(function(m){ return m.status !== 'offline'; });
+  const sum = on.reduce(function(a, m){ return a + (m.health || 0); }, 0);
+  return Math.round(sum / (on.length || 1));
+}
+
+function ringSVG(pct){
+  const r = 54, c = 2 * Math.PI * r;
+  const off = c * (1 - pct / 100);
+  const col = pct >= 75 ? '#15803D' : (pct >= 50 ? '#B45309' : '#B91C1C');
+  return '<svg viewBox="0 0 132 132" class="ring" role="img" aria-label="Factory health score ' + pct + ' out of 100">'
+    + '<circle cx="66" cy="66" r="' + r + '" fill="none" stroke="#E6EDF1" stroke-width="14"/>'
+    + '<circle cx="66" cy="66" r="' + r + '" fill="none" stroke="' + col + '" stroke-width="14" stroke-linecap="round"'
+    + ' stroke-dasharray="' + c + '" stroke-dashoffset="' + off + '" transform="rotate(-90 66 66)"/>'
+    + '<text x="66" y="70" text-anchor="middle" class="ring-num">' + pct + '</text>'
+    + '<text x="66" y="90" text-anchor="middle" class="ring-sub">out of 100</text>'
+    + '</svg>';
+}
+
+function guideHTML(){
+  return '<div class="banner">'
+    + '<h3>Welcome to PlantPilot AI – first-time guide</h3>'
+    + '<ol>'
+    +   '<li><strong>Start on Overview.</strong> It shows what needs action today before anything else.</li>'
+    +   '<li><strong>Click any machine card</strong> to see live readings, the AI analysis, history and manual notes.</li>'
+    +   '<li><strong>Alerts</strong> can be acknowledged, assigned and resolved. Acknowledged does not mean resolved.</li>'
+    +   '<li><strong>Ask the plant</strong> at the bottom right answers questions from this sample data only.</li>'
+    +   '<li>All data is simulated. Nothing is connected to a real factory.</li>'
+    + '</ol>'
+    + '<div style="margin-top:10px"><button class="btn btn-primary btn-sm" data-action="dismiss-guide">Got it, hide the guide</button></div>'
+    + '</div>';
+}
+
+function overviewHTML(){
+  const total = machines.length;
+  const counts = { normal:0, attention:0, critical:0, offline:0 };
+  machines.forEach(function(m){ counts[m.status] = (counts[m.status] || 0) + 1; });
+
+  const activeAlerts = ALERTS.filter(function(a){ return a.status !== 'resolved'; }).length;
+  const dueSoon = machines.filter(function(m){ return m.serviceDue - NOW0 < 7 * DAY; }).length;
+  const health = factoryHealth();
+
+  let html = '';
+  if (state.guide) html += guideHTML();
+
+  html += '<div class="stat-grid">'
+    + statBox('Total machines', total, '')
+    + statBox('Normal', counts.normal, 'green')
+    + statBox('Attention', counts.attention, 'amber')
+    + statBox('Critical', counts.critical, 'red')
+    + statBox('Offline', counts.offline, 'grey')
+    + statBox('Active alerts', activeAlerts, '')
+    + statBox('Maintenance due', dueSoon, '')
+    + '</div>';
+
+  html += '<div class="section grid-2">'
+    + '<div class="panel" style="text-align:center">'
+    +   '<h2 style="margin-bottom:10px">Indicative factory health score</h2>'
+    +   ringSVG(health)
+    +   '<p class="muted small" style="margin-top:10px">Average of the machines that are reporting. Offline machines are excluded. This is an indicative score, not a certified measurement.</p>'
+    + '</div>'
+    + '<div class="panel">'
+    +   '<h2>Needs attention today</h2>'
+    +   needsAttentionHTML()
+    + '</div>'
+    + '</div>';
+
+  html += '<div class="section">'
+    + '<div class="section-head"><h2>Machines</h2><button class="btn btn-sm btn-outline" data-action="nav" data-page="machines">Open machines page</button></div>'
+    + '<div class="machine-grid">'
+    +   machines.map(machineCardHTML).join('')
+    + '</div>'
+    + '</div>';
+
+  return html;
+}
+
+function statBox(label, value, tone){
+  return '<div class="stat ' + (tone || '') + '"><div class="k">' + esc(label) + '</div><div class="v">' + value + '</div></div>';
+}
+
+function needsAttentionHTML(){
+  const order = { critical:0, offline:1, attention:2 };
+  const list = machines
+    .filter(function(m){ return ['critical','attention','offline'].indexOf(m.status) !== -1; })
+    .sort(function(a, b){ return order[a.status] - order[b.status]; });
+
+  if (!list.length){
+    return '<div class="empty"><strong>Nothing needs attention today</strong>Every machine is reporting normal readings.</div>';
+  }
+
+  let html = '<div class="table-wrap"><table class="table">'
+    + '<thead><tr><th>Machine</th><th>Status</th><th>Health</th><th>Why</th><th></th></tr></thead><tbody>';
+
+  list.forEach(function(m){
+    const alert = ALERTS
+      .filter(function(a){ return a.machineId === m.id && a.status !== 'resolved'; })
+      .sort(function(a, b){ return severityRank(a.severity) - severityRank(b.severity); })[0];
+    const why = alert ? alert.title : 'Readings outside the normal range';
+    html += '<tr>'
+      + '<td><strong>' + esc(m.name) + '</strong><div class="muted small">' + esc(m.id) + ' · ' + esc(m.location) + '</div></td>'
+      + '<td>' + statusPill(m.status) + '</td>'
+      + '<td>' + (m.health == null ? '<span class="muted">No score</span>' : m.health + ' / 100') + '</td>'
+      + '<td>' + esc(why) + '</td>'
+      + '<td class="right"><button class="btn btn-sm btn-primary" data-action="open-machine" data-id="' + m.id + '">Open</button></td>'
+      + '</tr>';
+  });
+
+  html += '</tbody></table></div>';
+  return html;
+}
+
+function severityRank(s){
+  const r = { critical:0, warning:1, info:2, offline:3 };
+  return r[s] == null ? 9 : r[s];
+}
+
+function machineCardHTML(m){
+  const healthText = m.health == null ? 'No score' : m.health + ' / 100';
+  const pct = m.health == null ? 0 : m.health;
+
+  return '<button class="mcard" data-action="open-machine" data-id="' + m.id + '" aria-label="Open ' + esc(m.name) + '">'
+    + '<div class="mcard-top">'
+    +   '<div><div class="mcard-name">' + esc(m.name) + '</div><div class="mcard-id">' + esc(m.id) + ' · ' + esc(m.category) + '</div></div>'
+    +   statusPill(m.status)
+    + '</div>'
+    + '<div>'
+    +   '<div class="muted small" style="display:flex;justify-content:space-between"><span>Health</span><span>' + healthText + '</span></div>'
+    +   '<div class="health-bar"><i style="width:' + pct + '%"></i></div>'
+    + '</div>'
+    + '<div class="mcard-metrics">'
+    +   '<div class="mm"><div class="k">Temp</div><div class="v">' + (m.status === 'offline' ? '—' : lv(m, 'temperature', 1, '°C')) + '</div></div>'
+    +   '<div class="mm"><div class="k">Vibration</div><div class="v">' + (m.status === 'offline' ? '—' : lv(m, 'vibration', 2, 'mm/s')) + '</div></div>'
+    +   '<div class="mm"><div class="k">Current</div><div class="v">' + (m.status === 'offline' ? '—' : lv(m, 'current', 2, 'A')) + '</div></div>'
+    + '</div>'
+    + '<div class="muted small">' + esc(m.location) + '</div>'
+    + '</button>';
+}
+
+/* ============================================================
+   16. MACHINES LIST
+   ============================================================ */
+function filteredMachines(){
+  const q = state.search.trim().toLowerCase();
+  return machines.filter(function(m){
+    const statusOk = state.filter === 'all' || m.status === state.filter;
+    if (!statusOk) return false;
+    if (!q) return true;
+    const hay = (m.id + ' ' + m.name + ' ' + m.category + ' ' + m.manufacturer + ' ' + m.model + ' ' + m.location).toLowerCase();
+    return hay.indexOf(q) !== -1;
+  });
+}
+
+function machinesHTML(){
+  return '<div class="toolbar">'
+    + '<input id="machineSearch" type="search" placeholder="Search by name, ID, category or location" aria-label="Search machines" value="' + esc(state.search) + '"/>'
+    + '<select id="machineFilter" aria-label="Filter by status">'
+    +   '<option value="all"' + (state.filter === 'all' ? ' selected' : '') + '>All statuses</option>'
+    +   '<option value="normal"' + (state.filter === 'normal' ? ' selected' : '') + '>Normal</option>'
+    +   '<option value="attention"' + (state.filter === 'attention' ? ' selected' : '') + '>Attention</option>'
+    +   '<option value="critical"' + (state.filter === 'critical' ? ' selected' : '') + '>Critical</option>'
+    +   '<option value="offline"' + (state.filter === 'offline' ? ' selected' : '') + '>Offline</option>'
+    + '</select>'
+    + '<button class="btn btn-primary" data-action="add-machine">Add machine</button>'
+    + '</div>'
+    + '<div id="machineListWrap">' + machineListHTML() + '</div>';
+}
+
+function machineListHTML(){
+  const list = filteredMachines();
+  if (!list.length){
+    return '<div class="empty"><strong>No machines match your search</strong>'
+      + 'Try clearing the search box, choosing a different status, or adding a new machine.'
+      + '<div style="margin-top:12px"><button class="btn btn-outline btn-sm" data-action="clear-search">Clear search</button></div></div>';
+  }
+
+  let html = '<div class="panel table-wrap"><table class="table">'
+    + '<thead><tr><th>Machine</th><th>Status</th><th>Health</th><th>Category</th><th>Location</th><th>Next service</th><th></th></tr></thead><tbody>';
+
+  list.forEach(function(m){
+    const days = Math.round((m.serviceDue - NOW0) / DAY);
+    html += '<tr>'
+      + '<td><strong>' + esc(m.name) + '</strong><div class="muted small">' + esc(m.id) + ' · ' + esc(m.manufacturer) + ' ' + esc(m.model) + '</div></td>'
+      + '<td>' + statusPill(m.status) + '</td>'
+      + '<td>' + (m.health == null ? '<span class="muted">No score</span>' : m.health + ' / 100') + '</td>'
+      + '<td>' + esc(m.category) + '</td>'
+      + '<td>' + esc(m.location) + '</td>'
+      + '<td>' + (days < 0 ? 'Overdue' : 'in ' + days + ' days') + '</td>'
+      + '<td class="right nowrap">'
+      +   '<button class="btn btn-sm btn-primary" data-action="open-machine" data-id="' + m.id + '">Open</button> '
+      +   '<button class="btn btn-sm btn-outline" data-action="edit-machine" data-id="' + m.id + '">Edit</button>'
+      + '</td>'
+      + '</tr>';
+  });
+
+  html += '</tbody></table></div>';
+  return html;
+}
+
+function renderMachineList(){
+  const wrap = $('#machineListWrap');
+  if (wrap) wrap.innerHTML = machineListHTML();
+}
+
+/* ============================================================
+   17. MACHINE DETAIL PAGE
+   ============================================================ */
+function machineHTML(id){
+  const m = machineById(id);
+  if (!m){
+    return '<div class="empty"><strong>Machine not found</strong>It may have been removed.'
+      + '<div style="margin-top:12px"><button class="btn btn-primary btn-sm" data-action="nav" data-page="machines">Back to machines</button></div></div>';
+  }
+
+  const tabs = [
+    { id:'live',    label:'Live readings' },
+    { id:'ai',      label:'AI analysis' },
+    { id:'history', label:'History' },
+    { id:'docs',    label:'Documents' }
+  ];
+
+  let html = '<div style="margin-bottom:14px"><button class="btn btn-sm btn-outline" data-action="nav" data-page="machines">← Back to machines</button></div>';
+
+  html += '<div class="panel" style="margin-bottom:16px">'
+    + '<div class="alert-head">'
+    +   '<div>'
+    +     '<h1 style="font-size:1.35rem;margin:0 0 4px">' + esc(m.name) + '</h1>'
+    +     '<div class="muted small">' + esc(m.id) + ' · ' + esc(m.category) + ' · ' + esc(m.manufacturer) + ' ' + esc(m.model) + ' · installed ' + esc(m.installDate) + '</div>'
+    +     '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">'
+    +       statusPill(m.status)
+    +       '<span class="muted small">Health: ' + (m.health == null ? 'No score (offline)' : m.health + ' / 100') + '</span>'
+    +       '<span class="muted small">Location: ' + esc(m.location) + '</span>'
+    +     '</div>'
+    +   '</div>'
+    +   '<div style="display:flex;gap:8px;flex-wrap:wrap">'
+    +     '<button class="btn btn-sm btn-outline" data-action="edit-machine" data-id="' + m.id + '">Edit machine</button>'
+    +   '</div>'
+    + '</div>'
+    + '</div>';
+
+  html += '<div class="tabs" role="tablist">';
+  tabs.forEach(function(t){
+    const active = state.machineTab === t.id;
+    html += '<button class="tab' + (active ? ' active' : '') + '" role="tab" aria-selected="' + active + '" data-action="machine-tab" data-tab="' + t.id + '">' + t.label + '</button>';
+  });
+  html += '</div>';
+
+  if (state.machineTab === 'live')        html += machineLiveHTML(m);
+  else if (state.machineTab === 'ai')     html += machineAIHTML(m);
+  else if (state.machineTab === 'history')html += machineHistoryHTML(m);
+  else                                    html += machineDocsHTML(m);
+
+  return html;
+}
+
+function machineLiveHTML(m){
+  const offline = m.status === 'offline';
+  const ranges = [['1h','Last hour'],['6h','Last 6 hours'],['24h','Last 24 hours'],['7d','Last 7 days']];
+
+  let html = '<div class="toolbar">'
+    + '<span class="muted small" style="font-weight:700">Time range:</span>'
+    + '<div class="chip-row">';
+  ranges.forEach(function(r){
+    html += '<button class="chip' + (state.range === r[0] ? ' active' : '') + '" data-action="set-range" data-range="' + r[0] + '">' + r[1] + '</button>';
+  });
+  html += '</div></div>';
+
+  if (offline){
+    html += '<div class="banner" style="background:#F2F6F9;border-color:#D8E3EA;border-left-color:#4B5563">'
+      + '<h3>No live data</h3>'
+      + 'This machine has not sent any readings since ' + fmtDateTime(m.lastSeen) + ' (' + ago(m.lastSeen) + '). '
+      + 'The charts below show the last readings that were received. Offline machines are not updated.'
+      + '</div>';
+  }
+
+  html += '<div class="grid-2" style="grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px">'
+    + '<div class="chart-box"><h3>Temperature</h3><div class="sub">°C · limit ' + m.limits.temperature + ' °C</div><div id="chart-temp"></div></div>'
+    + '<div class="chart-box"><h3>Vibration</h3><div class="sub">mm/s · limit ' + m.limits.vibration + ' mm/s</div><div id="chart-vib"></div></div>'
+    + '</div>';
+
+  html += '<div class="chart-box" style="margin-bottom:16px"><h3>Current</h3><div class="sub">A · limit ' + m.limits.current + ' A</div><div id="chart-curr"></div></div>';
+
+  html += '<div class="panel"><h2>Current readings</h2><div class="table-wrap"><table class="table">'
+    + '<thead><tr><th>Reading</th><th>Value</th><th>Limit</th></tr></thead><tbody>';
+
+  const rows = [
+    ['Voltage',        lv(m,'voltage',1,'V'),          m.limits.voltageMin + '–' + m.limits.voltageMax + ' V'],
+    ['Current',        lv(m,'current',2,'A'),          'max ' + m.limits.current + ' A'],
+    ['Power',          lv(m,'power',2,'kW'),           '—'],
+    ['Temperature',    lv(m,'temperature',1,'°C'),     'max ' + m.limits.temperature + ' °C'],
+    ['Vibration',      lv(m,'vibration',2,'mm/s'),     'max ' + m.limits.vibration + ' mm/s'],
+    ['Speed',          lv(m,'rpm',0,'rpm'),            '—'],
+    ['Running hours',  lv(m,'hours',0,'h'),            '—'],
+    ['State',          offline ? '<span class="pill st-offline"><span class="dot"></span>Offline</span>' : '<span class="pill st-normal"><span class="dot"></span>Running</span>', '—']
+  ];
+
+  rows.forEach(function(r){
+    html += '<tr><td>' + r[0] + '</td><td><strong>' + r[1] + '</strong></td><td class="muted small">' + r[2] + '</td></tr>';
+  });
+
+  html += '</tbody></table></div>';
+  if (offline){
+    html += '<p class="muted small" style="margin-top:10px">Last readings received ' + fmtDateTime(m.lastSeen) + '. Values are frozen while the machine is offline.</p>';
+  } else {
+    html += '<p class="muted small" style="margin-top:10px">Values refresh every 5 seconds. Use the Pause button at the top to stop updates.</p>';
+  }
+  html += '</div>';
+
+  return html;
+}
+
+function drawMachineCharts(){
+  const m = machineById(state.machineId);
+  if (!m) return;
+  const rangeMs = RANGE_MS[state.range] || DAY;
+  const xFormat = state.range === '7d' ? fmtDay : fmtTime;
+
+  const tEl = $('#chart-temp');
+  const vEl = $('#chart-vib');
+  const cEl = $('#chart-curr');
+
+  if (tEl) tEl.innerHTML = chartSVG(seriesFor(m, 'temperature', rangeMs), {
+    color:'#C2410C', limit:m.limits.temperature, decimals:1, label:'Temperature chart', xFormat:xFormat
+  });
+  if (vEl) vEl.innerHTML = chartSVG(seriesFor(m, 'vibration', rangeMs), {
+    color:'#1D4ED8', limit:m.limits.vibration, decimals:2, label:'Vibration chart', xFormat:xFormat
+  });
+  if (cEl) cEl.innerHTML = chartSVG(seriesFor(m, 'current', rangeMs), {
+    color:'#0F766E', limit:m.limits.current, decimals:2, label:'Current chart', xFormat:xFormat
+  });
+}
+
+/* ---------- AI analysis tab ---------- */
+function machineAIHTML(m){
+  const alerts = ALERTS.filter(function(a){ return a.machineId === m.id; });
+
+  let html = '<div class="banner">'
+    + '<h3>Simulated AI analysis</h3>'
+    + 'PlantPilot compares current readings with each machine\'s own baseline. '
+    + 'Evidence strength is not a probability of failure. Technician verification is required before any part is replaced.'
+    + '</div>';
+
+  if (!alerts.length){
+    return html + '<div class="empty"><strong>No AI findings for this machine</strong>Readings are inside the configured limits and no unusual change was detected.</div>';
+  }
+
+  alerts.forEach(function(a){
+    html += '<article class="panel alert-card" style="margin-bottom:14px">'
+      + '<div class="alert-head">'
+      +   '<div>'
+      +     '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' + sevPill(a.severity) + alertStatusPill(a) + '<span class="muted small">' + esc(a.id) + '</span></div>'
+      +     '<h3>' + esc(a.title) + '</h3>'
+      +     '<div class="alert-meta">Raised ' + ago(a.raisedAt) + '</div>'
+      +   '</div>'
+      + '</div>'
+      + '<p>' + esc(a.reason) + '</p>'
+      + aiBodyHTML(a)
+      + '</article>';
+  });
+
+  return html;
+}
+
+function aiBodyHTML(a){
+  if (!a.ai || a.ai.insufficient){
+    return '<div class="ai"><p class="ai-note">' + esc((a.ai && a.ai.text) || 'Insufficient evidence.') + '</p>'
+      + '<p class="muted small">Model: plantpilot-anomaly v0.9.3 (prototype) · Data quality: no data received.</p></div>';
+  }
+
+  const ai = a.ai;
+  const strengthCls = ai.strength === 'High' ? 'ev-high' : (ai.strength === 'Medium' ? 'ev-medium' : 'ev-low');
+
+  let html = '<div class="ai">'
+    + '<p class="ai-note">Simulated analysis for demonstration. ' + esc(ai.verification) + '</p>';
+
+  html += '<h4>What changed (baseline vs current)</h4><div class="table-wrap"><table class="table table-sm">'
+    + '<thead><tr><th>Measurement</th><th>Baseline</th><th>Current</th><th>Change</th></tr></thead><tbody>';
+  ai.changes.forEach(function(c){
+    html += '<tr><td>' + esc(c.label) + '</td><td>' + esc(c.base) + '</td><td><strong>' + esc(c.cur) + '</strong></td><td>' + esc(c.delta) + '</td></tr>';
+  });
+  html += '</tbody></table></div>';
+
+  html += '<h4>Possible causes</h4><ul>';
+  ai.causes.forEach(function(c){ html += '<li>' + esc(c) + '</li>'; });
+  html += '</ul>';
+
+  html += '<h4>Supporting evidence</h4><ul>';
+  ai.evidence.forEach(function(e){ html += '<li>' + esc(e) + '</li>'; });
+  html += '</ul>';
+
+  html += '<h4>Similar past incident</h4><p>' + esc(ai.similar) + '</p>';
+  html += '<h4>Relevant manual section</h4><p>' + esc(ai.manual) + '</p>';
+
+  html += '<h4>Evidence strength</h4><p><span class="pill ' + strengthCls + '">' + esc(ai.strength) + '</span> '
+    + '<span class="muted small">This is an evidence strength, not a probability of failure.</span></p>';
+
+  html += '<h4>Suggested inspection</h4><p>' + esc(ai.inspection) + '</p>';
+  html += '<h4>Verification</h4><p>' + esc(ai.verification) + '</p>';
+  html += '<p class="muted small">Model: ' + esc(ai.model) + ' · Data quality: ' + esc(ai.quality) + '</p>';
+  html += '</div>';
+
+  return html;
+}
+
+/* ---------- History tab ---------- */
+function machineHistoryHTML(m){
+  const recs = RECORDS.filter(function(r){ return r.machineId === m.id; })
+    .sort(function(a, b){ return b.date - a.date; });
+  const alerts = ALERTS.filter(function(a){ return a.machineId === m.id; })
+    .sort(function(a, b){ return b.raisedAt - a.raisedAt; });
+
+  let html = '<div class="panel"><h2>Maintenance history</h2>';
+  if (!recs.length){
+    html += '<div class="empty"><strong>No maintenance records yet</strong>Records added on the Maintenance page will appear here.</div>';
+  } else {
+    html += '<div class="table-wrap"><table class="table">'
+      + '<thead><tr><th>Date</th><th>Observation</th><th>Cause</th><th>Parts</th><th>Action</th><th>Downtime</th><th>Result</th><th>Verified</th></tr></thead><tbody>';
+    recs.forEach(function(r){
+      html += '<tr>'
+        + '<td class="nowrap">' + fmtDate(r.date) + '</td>'
+        + '<td>' + esc(r.observation) + '</td>'
+        + '<td>' + esc(r.cause) + '</td>'
+        + '<td>' + esc(r.parts) + '</td>'
+        + '<td>' + esc(r.action) + '</td>'
+        + '<td class="nowrap">' + r.downtime + ' h</td>'
+        + '<td>' + esc(r.result) + '</td>'
+        + '<td>' + (r.verified ? '<span class="pill st-normal">Verified</span>' : '<span class="pill st-attention">Unverified</span>') + '</td>'
+        + '</tr>';
+    });
+    html += '</tbody></table></div>';
+  }
+  html += '</div>';
+
+  html += '<div class="panel"><h2>Alert history</h2>';
+  if (!alerts.length){
+    html += '<div class="empty"><strong>No alerts yet</strong>This machine has not raised any alerts.</div>';
+  } else {
+    html += '<div class="table-wrap"><table class="table">'
+      + '<thead><tr><th>Raised</th><th>Severity</th><th>Title</th><th>Status</th></tr></thead><tbody>';
+    alerts.forEach(function(a){
+      html += '<tr><td class="nowrap">' + fmtDateTime(a.raisedAt) + '</td><td>' + sevPill(a.severity) + '</td>'
+        + '<td>' + esc(a.title) + '</td><td>' + alertStatusPill(a) + '</td></tr>';
+    });
+    html += '</tbody></table></div>';
+  }
+  html += '</div>';
+
+  return html;
+}
+
+/* ---------- Documents tab ---------- */
+function machineDocsHTML(m){
+  const docs = DOCS.filter(function(d){ return d.machineId === m.id; });
+  if (!docs.length){
+    return '<div class="empty"><strong>No documents for this machine</strong>Sample manual notes are added for the main machines in this prototype.</div>';
+  }
+
+  let html = '<div class="banner"><h3>Sample manual notes</h3>These are short excerpts written for the prototype. They are not real manufacturer manuals.</div>';
+
+  docs.forEach(function(d){
+    html += '<details class="panel" style="margin-bottom:12px">'
+      + '<summary style="cursor:pointer;font-weight:700">' + esc(d.title) + ' <span class="muted small" style="font-weight:400">· ' + esc(d.section) + '</span></summary>'
+      + '<p style="margin-top:10px">' + esc(d.body) + '</p>'
+      + '</details>';
+  });
+
+  return html;
+}
+
+/* ============================================================
+   18. ALERTS PAGE
+   ============================================================ */
+function alertsHTML(){
+  const filters = [
+    ['all','All'], ['critical','Critical'], ['warning','Warning'], ['info','Information'], ['offline','Offline']
+  ];
+
+  let html = '<div class="toolbar"><span class="muted small" style="font-weight:700">Severity:</span><div class="chip-row">';
+  filters.forEach(function(f){
+    html += '<button class="chip' + (state.alertFilter === f[0] ? ' active' : '') + '" data-action="alert-filter" data-severity="' + f[0] + '">' + f[1] + '</button>';
+  });
+  html += '</div></div>';
+
+  const list = ALERTS
+    .filter(function(a){ return state.alertFilter === 'all' || a.severity === state.alertFilter; })
+    .sort(function(a, b){
+      const r = severityRank(a.severity) - severityRank(b.severity);
+      if (r !== 0) return r;
+      return b.raisedAt - a.raisedAt;
+    });
+
+  if (!list.length){
+    return html + '<div class="empty"><strong>No alerts in this category</strong>Choose a different severity filter to see more.</div>';
+  }
+
+  list.forEach(function(a){
+    html += alertCardHTML(a);
+  });
+
+  return html;
+}
+
+function alertCardHTML(a){
+  const m = machineById(a.machineId);
+  const mName = m ? m.name : a.machineId;
+
+  let html = '<article class="panel alert-card" style="margin-bottom:14px">';
+
+  html += '<div class="alert-head">'
+    + '<div>'
+    +   '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">'
+    +     sevPill(a.severity) + alertStatusPill(a) + '<span class="muted small">' + esc(a.id) + '</span>'
+    +   '</div>'
+    +   '<h3>' + esc(a.title) + '</h3>'
+    +   '<div class="alert-meta">' + esc(mName) + ' (' + esc(a.machineId) + ') · raised ' + fmtDateTime(a.raisedAt) + ' · ' + ago(a.raisedAt) + '</div>'
+    + '</div>'
+    + '<button class="btn btn-sm btn-outline" data-action="open-machine" data-id="' + a.machineId + '">Open machine</button>'
+    + '</div>';
+
+  html += '<p>' + esc(a.reason) + '</p>';
+
+  html += '<div class="reading-row">';
+  a.readings.forEach(function(r){
+    html += '<div class="reading-chip"><strong>' + esc(r[0]) + ':</strong> ' + esc(r[1])
+      + (r[2] && r[2] !== '—' ? ' <span class="lim">(' + esc(r[2]) + ')</span>' : '') + '</div>';
+  });
+  html += '</div>';
+
+  if (a.status === 'acknowledged'){
+    html += '<p class="muted small">Acknowledged by ' + esc(a.ackedBy || 'a technician') + ' ' + (a.ackedAt ? ago(a.ackedAt) : '') + '. Acknowledged is not resolved.</p>';
+  }
+  if (a.status === 'resolved'){
+    html += '<p class="muted small">Resolved by ' + esc(a.resolvedBy || 'a technician') + ' ' + (a.resolvedAt ? ago(a.resolvedAt) : '') + '.</p>';
+  }
+  if (a.assignee){
+    html += '<p class="muted small">Assigned to ' + esc(a.assignee) + '.</p>';
+  }
+
+  html += '<div class="alert-actions">';
+  if (a.status === 'open'){
+    html += '<button class="btn btn-sm btn-primary" data-action="ack-alert" data-id="' + a.id + '">Acknowledge</button>';
+  }
+  if (a.status !== 'resolved'){
+    html += '<button class="btn btn-sm btn-outline" data-action="toggle-assign" data-id="' + a.id + '">Assign technician</button>';
+    html += '<button class="btn btn-sm btn-outline" data-action="resolve-alert" data-id="' + a.id + '">Resolve</button>';
+  }
+  html += '</div>';
+
+  if (state.assignFor === a.id){
+    html += '<div class="tech-select">'
+      + '<label class="small" style="font-weight:700" for="tech-' + a.id + '">Technician:</label>'
+      + '<select id="tech-' + a.id + '">'
+      + TECHNICIANS.map(function(t){ return '<option value="' + esc(t) + '"' + (a.assignee === t ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('')
+      + '</select>'
+      + '<button class="btn btn-sm btn-primary" data-action="confirm-assign" data-id="' + a.id + '">Assign</button>'
+      + '<button class="btn btn-sm btn-ghost" data-action="toggle-assign" data-id="' + a.id + '">Cancel</button>'
+      + '</div>';
+  }
+
+  html += '<details class="ai-details"><summary>View AI analysis</summary>' + aiBodyHTML(a) + '</details>';
+  html += '</article>';
+
+  return html;
+}
+
+/* ============================================================
+   19. MAINTENANCE & REPORTS
+   ============================================================ */
+function maintenanceHTML(){
+  const tabs = [
+    ['records','Maintenance records'],
+    ['feedback','Technician feedback'],
+    ['reports','Reports']
+  ];
+
+  let html = '<div class="tabs" role="tablist">';
+  tabs.forEach(function(t){
+    const active = state.mtab === t[0];
+    html += '<button class="tab' + (active ? ' active' : '') + '" role="tab" aria-selected="' + active + '" data-action="mtab" data-tab="' + t[0] + '">' + t[1] + '</button>';
+  });
+  html += '</div>';
+
+  if (state.mtab === 'records')       html += recordsHTML();
+  else if (state.mtab === 'feedback') html += feedbackHTML();
+  else                                html += reportsHTML();
+
+  return html;
+}
+
+function recordsHTML(){
+  const recs = RECORDS.slice().sort(function(a, b){ return b.date - a.date; });
+
+  let html = '<div class="banner"><h3>Maintenance records</h3>'
+    + 'Records show what was observed, the cause, parts used, the action taken, downtime and the result. '
+    + 'Unverified records have not yet been checked by a second person.</div>';
+
+  html += '<div class="panel table-wrap"><table class="table">'
+    + '<thead><tr><th>Date</th><th>Machine</th><th>Observation</th><th>Cause</th><th>Parts</th><th>Action</th><th>Downtime</th><th>Result</th><th>Verified</th><th></th></tr></thead><tbody>';
+
+  recs.forEach(function(r){
+    const m = machineById(r.machineId);
+    html += '<tr>'
+      + '<td class="nowrap">' + fmtDate(r.date) + '</td>'
+      + '<td>' + esc(m ? m.name : r.machineId) + '</td>'
+      + '<td>' + esc(r.observation) + '</td>'
+      + '<td>' + esc(r.cause) + '</td>'
+      + '<td>' + esc(r.parts) + '</td>'
+      + '<td>' + esc(r.action) + '</td>'
+      + '<td class="nowrap">' + r.downtime + ' h</td>'
+      + '<td>' + esc(r.result) + '</td>'
+      + '<td>' + (r.verified ? '<span class="pill st-normal">Verified</span>' : '<span class="pill st-attention">Unverified</span>') + '</td>'
+      + '<td>' + (r.verified ? '' : '<button class="btn btn-sm btn-outline" data-action="verify-record" data-id="' + r.id + '">Mark verified</button>') + '</td>'
+      + '</tr>';
+  });
+
+  html += '</tbody></table></div>';
+  return html;
+}
+
+function feedbackHTML(){
+  let html = '<div class="banner"><h3>Technician feedback</h3>'
+    + 'Feedback is recorded for human review only. There is <strong>no automatic retraining</strong> of the model from this feedback.</div>';
+
+  html += '<div class="panel"><h2>Give feedback on an AI finding</h2>';
+
+  const withAI = ALERTS.filter(function(a){ return a.ai && !a.ai.insufficient; });
+
+  html += '<div class="table-wrap"><table class="table">'
+    + '<thead><tr><th>Alert</th><th>Machine</th><th>Finding</th><th>Your feedback</th></tr></thead><tbody>';
+
+  withAI.forEach(function(a){
+    const m = machineById(a.machineId);
+    const given = FEEDBACK.filter(function(f){ return f.alertId === a.id; }).slice(-1)[0];
+    html += '<tr>'
+      + '<td class="nowrap"><span class="muted small">' + esc(a.id) + '</span></td>'
+      + '<td>' + esc(m ? m.name : a.machineId) + '</td>'
+      + '<td>' + esc(a.title) + '</td>'
+      + '<td>'
+      +   '<div class="chip-row">'
+      +     '<button class="chip' + (given && given.value === 'confirmed' ? ' active' : '') + '" data-action="feedback" data-alert="' + a.id + '" data-value="confirmed">Confirmed</button>'
+      +     '<button class="chip' + (given && given.value === 'incorrect' ? ' active' : '') + '" data-action="feedback" data-alert="' + a.id + '" data-value="incorrect">Incorrect</button>'
+      +     '<button class="chip' + (given && given.value === 'inconclusive' ? ' active' : '') + '" data-action="feedback" data-alert="' + a.id + '" data-value="inconclusive">Inconclusive</button>'
+      +   '</div>'
+      +   (given ? '<div class="muted small" style="margin-top:6px">Recorded ' + ago(given.at) + ' by ' + esc(given.by) + '</div>' : '')
+      + '</td>'
+      + '</tr>';
+  });
+
+  html += '</tbody></table></div></div>';
+
+  html += '<div class="panel"><h2>Recorded feedback</h2>';
+  if (!FEEDBACK.length){
+    html += '<div class="empty"><strong>No feedback recorded yet</strong>Feedback you give above will appear here.</div>';
+  } else {
+    html += '<div class="table-wrap"><table class="table">'
+      + '<thead><tr><th>When</th><th>Alert</th><th>Machine</th><th>Feedback</th><th>By</th><th>Note</th></tr></thead><tbody>';
+    FEEDBACK.slice().reverse().forEach(function(f){
+      const m = machineById(f.machineId);
+      html += '<tr><td class="nowrap">' + fmtDateTime(f.at) + '</td><td>' + esc(f.alertId) + '</td>'
+        + '<td>' + esc(m ? m.name : f.machineId) + '</td>'
+        + '<td><span class="pill ' + (f.value === 'confirmed' ? 'st-normal' : (f.value === 'incorrect' ? 'st-critical' : 'st-attention')) + '">'
+        + esc(f.value.charAt(0).toUpperCase() + f.value.slice(1)) + '</span></td>'
+        + '<td>' + esc(f.by) + '</td><td>' + esc(f.note || '—') + '</td></tr>';
+    });
+    html += '</tbody></table></div>';
+  }
+  html += '</div>';
+
+  return html;
+}
+
+/* ---------- reports ---------- */
+function reportsHTML(){
+  let html = '<div class="panel no-print" style="margin-bottom:16px">'
+    + '<h2>Build a report</h2>'
+    + '<div class="toolbar" style="margin-bottom:0">'
+    +   '<label class="small" style="font-weight:700" for="reportType">Report</label>'
+    +   '<select id="reportType">'
+    +     '<option value="daily"'    + (state.reportType === 'daily' ? ' selected' : '') + '>Daily summary</option>'
+    +     '<option value="weekly"'   + (state.reportType === 'weekly' ? ' selected' : '') + '>Weekly summary</option>'
+    +     '<option value="monthly"'  + (state.reportType === 'monthly' ? ' selected' : '') + '>Monthly summary</option>'
+    +     '<option value="downtime"' + (state.reportType === 'downtime' ? ' selected' : '') + '>Downtime</option>'
+    +     '<option value="energy"'   + (state.reportType === 'energy' ? ' selected' : '') + '>Hourly energy</option>'
+    +   '</select>'
+    +   '<label class="small" style="font-weight:700" for="reportMachine">Machine</label>'
+    +   '<select id="reportMachine">'
+    +     '<option value="all"' + (state.reportMachine === 'all' ? ' selected' : '') + '>All machines</option>'
+    +     machines.map(function(m){
+            return '<option value="' + m.id + '"' + (state.reportMachine === m.id ? ' selected' : '') + '>' + esc(m.name) + '</option>';
+          }).join('')
+    +   '</select>'
+    +   '<label class="small" style="font-weight:700" for="reportPeriod">Period</label>'
+    +   '<select id="reportPeriod">'
+    +     '<option value="24h"' + (state.reportPeriod === '24h' ? ' selected' : '') + '>Last 24 hours</option>'
+    +     '<option value="7d"'  + (state.reportPeriod === '7d' ? ' selected' : '') + '>Last 7 days</option>'
+    +     '<option value="30d"' + (state.reportPeriod === '30d' ? ' selected' : '') + '>Last 30 days</option>'
+    +   '</select>'
+    +   '<button class="btn btn-primary" data-action="gen-report">Generate report</button>'
+    +   '<button class="btn btn-outline" data-action="export-csv">Export CSV</button>'
+    +   '<button class="btn btn-outline" data-action="print-report">Print / Save as PDF</button>'
+    + '</div>'
+    + '</div>'
+    + '<div id="reportOut">' + reportOutputHTML() + '</div>';
+
+  return html;
+}
+
+function reportOutputHTML(){
+  const rep = buildReport();
+  state.currentReport = rep;
+
+  let html = '<div class="panel">';
+  html += '<h2>' + esc(rep.title) + '</h2>';
+  if (rep.note) html += '<p class="muted small">' + esc(rep.note) + '</p>';
+
+  if (rep.chart){
+    html += '<div class="chart-box" style="margin:12px 0">'
+      + '<h3>' + esc(rep.chart.title) + '</h3>'
+      + '<div class="sub">' + esc(rep.chart.sub || '') + '</div>'
+      + barChartSVG(rep.chart.items, { label: rep.chart.title, color: rep.chart.color || '#0F766E' })
+      + '</div>';
+  }
+
+  if (!rep.rows.length){
+    html += '<div class="empty"><strong>No data for this selection</strong>' + esc(rep.emptyText || 'Try a different machine or period.') + '</div>';
+  } else {
+    html += '<div class="table-wrap"><table class="table">'
+      + '<thead><tr>' + rep.columns.map(function(c){ return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    rep.rows.forEach(function(row){
+      html += '<tr>' + row.map(function(cell){ return '<td>' + esc(cell) + '</td>'; }).join('') + '</tr>';
+    });
+    html += '</tbody></table></div>';
+  }
+
+  html += '<p class="muted small" style="margin-top:12px">Generated ' + fmtDateTime(Date.now())
+    + ' · Prototype with simulated data. Reports use the same sample data as the rest of the app.</p>';
+  html += '</div>';
+
+  return html;
+}
+
+function statsFor(m, cutoff){
+  const rs = [];
+  for (let i = 0; i < m.history.length; i++){
+    if (m.history[i].t >= cutoff) rs.push(m.history[i]);
+  }
+  if (!rs.length) return null;
+  const sum = function(k){ return rs.reduce(function(a, r){ return a + r[k]; }, 0) / rs.length; };
+  const max = function(k){ return Math.max.apply(null, rs.map(function(r){ return r[k]; })); };
+  return {
+    n: rs.length,
+    avg:{ temperature: sum('temperature'), vibration: sum('vibration'), current: sum('current'), power: sum('power') },
+    max:{ temperature: max('temperature'), vibration: max('vibration'), current: max('current') }
+  };
+}
+
+function buildReport(){
+  const periodMs = state.reportPeriod === '7d' ? WEEK : (state.reportPeriod === '30d' ? 30 * DAY : DAY);
+  const periodLabel = state.reportPeriod === '7d' ? 'the last 7 days'
+    : (state.reportPeriod === '30d' ? 'the last 30 days' : 'the last 24 hours');
+  const cutoff = NOW0 - periodMs;
+
+  const scope = state.reportMachine === 'all'
+    ? machines.slice()
+    : machines.filter(function(m){ return m.id === state.reportMachine; });
+
+  /* ---- downtime ---- */
+  if (state.reportType === 'downtime'){
+    const recs = RECORDS.filter(function(r){
+      return r.date >= cutoff && (state.reportMachine === 'all' || r.machineId === state.reportMachine);
+    }).sort(function(a, b){ return b.date - a.date; });
+
+    const byMachine = {};
+    recs.forEach(function(r){ byMachine[r.machineId] = (byMachine[r.machineId] || 0) + r.downtime; });
+    const items = Object.keys(byMachine).map(function(k){
+      const m = machineById(k);
+      return { label: m ? m.id : k, v: byMachine[k] };
+    });
+
+    return {
+      title: 'Downtime – ' + periodLabel,
+      note: 'Downtime comes from the maintenance records. Prototype data.',
+      columns: ['Date','Machine','Downtime h','Cause','Action','Verified'],
+      rows: recs.map(function(r){
+        const m = machineById(r.machineId);
+        return [
+          fmtDate(r.date),
+          m ? m.name : r.machineId,
+          r.downtime.toFixed(2),
+          r.cause,
+          r.action,
+          r.verified ? 'Yes' : 'No'
+        ];
+      }),
+      chart: items.length ? { title:'Downtime per machine', sub:'hours', items: items, color:'#B91C1C' } : null,
+      emptyText: 'No maintenance records in this period for the selected machine.'
+    };
+  }
+
+  /* ---- hourly energy ---- */
+  if (state.reportType === 'energy'){
+    const eCut = NOW0 - DAY;
+    const buckets = {};
+    scope.forEach(function(m){
+      m.history.forEach(function(r){
+        if (r.t < eCut) return;
+        const key = Math.floor(r.t / HOUR) * HOUR;
+        buckets[key] = (buckets[key] || 0) + r.power * (STEP_MS / HOUR);
+      });
+    });
+    const keys = Object.keys(buckets).map(Number).sort(function(a, b){ return a - b; });
+    const items = keys.map(function(k){ return { label: fmtTime(k), v: +buckets[k].toFixed(2) }; });
+
+    return {
+      title: 'Hourly energy – last 24 hours',
+      note: 'Energy is estimated from voltage × current. Prototype data.',
+      columns: ['Hour','Energy kWh'],
+      rows: items.map(function(it){ return [it.label, it.v.toFixed(2)]; }),
+      chart: { title:'Energy per hour', sub:'kWh per hour bucket', items: items, color:'#1D4ED8' },
+      emptyText: 'No energy data for this selection.'
+    };
+  }
+
+  /* ---- daily / weekly / monthly summary ---- */
+  const typeLabel = {
+    daily:   'Daily summary',
+    weekly:  'Weekly summary',
+    monthly: 'Monthly summary'
+  }[state.reportType] || 'Summary';
+
+  const columns = [
+    'Machine','Status','Avg temp °C','Max temp °C','Avg vibration mm/s','Max vibration mm/s',
+    'Avg current A','Max current A','Open alerts'
+  ];
+  const rows = [];
+
+  scope.forEach(function(m){
+    const s = statsFor(m, cutoff);
+    if (!s) return;
+    const open = ALERTS.filter(function(a){ return a.machineId === m.id && a.status !== 'resolved'; }).length;
+    rows.push([
+      m.name + ' (' + m.id + ')',
+      (STATUS_META[m.status] || { label: m.status }).label,
+      s.avg.temperature.toFixed(1),
+      s.max.temperature.toFixed(1),
+      s.avg.vibration.toFixed(2),
+      s.max.vibration.toFixed(2),
+      s.avg.current.toFixed(2),
+      s.max.current.toFixed(2),
+      String(open)
+    ]);
+  });
+
+  const note = 'Sample data covers the last 7 days. A 30-day period therefore uses the same 7 days of data in this prototype.';
+
+  return {
+    title: typeLabel + ' – ' + periodLabel,
+    note: note,
+    columns: columns,
+    rows: rows,
+    chart: null,
+    emptyText: 'No samples in this period for the selected machine.'
+  };
+}
+
+function refreshReportOutput(){
+  const out = $('#reportOut');
+  if (out) out.innerHTML = reportOutputHTML();
+}
+
+function exportCSV(){
+  const rep = state.currentReport || buildReport();
+  if (!rep.rows.length){ toast('Nothing to export.'); return; }
+
+  const all = [rep.columns].concat(rep.rows);
+  const lines = all.map(function(row){
+    return row.map(function(c){
+      const s = String(c == null ? '' : c).replace(/"/g, '""');
+      return /[",\n]/.test(s) ? '"' + s + '"' : s;
+    }).join(',');
+  });
+
+  const blob = new Blob([lines.join('\n')], { type:'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = rep.title.replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 0);
+  toast('CSV exported.');
+}
+
+/* ============================================================
+   20. CONNECTIONS PAGE
+   ============================================================ */
+function connectionsHTML(){
+  const meta = {
+    connected:    { label:'Connected',    cls:'st-normal' },
+    disconnected: { label:'Disconnected', cls:'st-offline' },
+    faulty:       { label:'Faulty',       cls:'st-critical' }
+  };
+
+  let html = '<div class="banner"><h3>Connections</h3>'
+    + 'Every connection below is simulated. Nothing here touches a real network or a real machine.</div>';
+
+  CONNECTIONS.forEach(function(c){
+    const mm = meta[c.status] || meta.disconnected;
+    html += '<article class="panel" style="margin-bottom:14px">'
+      + '<div class="alert-head">'
+      +   '<div>'
+      +     '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">'
+      +       '<span class="pill ' + mm.cls + '">' + mm.label + '</span>'
+      +       '<span class="muted small">' + esc(c.id) + '</span>'
+      +     '</div>'
+      +     '<h3>' + esc(c.name) + '</h3>'
+      +     '<div class="alert-meta">' + esc(c.protocol) + ' · ' + esc(c.endpoint) + '</div>'
+      +   '</div>'
+      +   '<div class="muted small" style="text-align:right">Poll every ' + c.poll + ' s'
+      +     '<div>Last data ' + ago(c.last) + '</div>'
+      +   '</div>'
+      + '</div>'
+      + '<p class="muted small">' + esc(c.note) + '</p>'
+      + '<div class="table-wrap"><table class="table table-sm">'
+      +   '<thead><tr><th>Tag</th><th>Address</th><th>Unit</th><th>Machine</th><th>Status</th></tr></thead><tbody>';
+
+    c.tags.forEach(function(t){
+      html += '<tr>'
+        + '<td>' + esc(t.tag) + '</td>'
+        + '<td>' + esc(t.addr) + '</td>'
+        + '<td>' + esc(t.unit) + '</td>'
+        + '<td>' + esc(t.machine) + '</td>'
+        + '<td>' + (t.ok ? '<span class="pill st-normal">OK</span>' : '<span class="pill st-critical">Faulty</span>') + '</td>'
+        + '</tr>';
+    });
+
+    html += '</tbody></table></div></article>';
+  });
+
+  return html;
+}
+
+/* ============================================================
+   21. SETTINGS PAGE
+   ============================================================ */
+function settingsHTML(){
+  let html = '<div class="panel"><h2>Role (demonstration)</h2>'
+    + '<p class="muted small">The role controls which actions are permitted. No real authentication is implemented.</p>'
+    + '<div class="toolbar" style="margin-bottom:0">'
+    +   '<label class="small" style="font-weight:700" for="settingsRole">Acting role</label>'
+    +   '<select id="settingsRole">'
+    +     Object.keys(ROLES).map(function(r){
+            return '<option value="' + esc(r) + '"' + (state.role === r ? ' selected' : '') + '>' + esc(r) + '</option>';
+          }).join('')
+    +   '</select>'
+    + '</div>'
+    + '</div>';
+
+  html += '<div class="panel"><h2>Permissions for ' + esc(state.role) + '</h2>'
+    + '<div class="table-wrap"><table class="table table-sm">'
+    + '<thead><tr><th>Action</th><th>Permitted</th></tr></thead><tbody>'
+    + ['ack|Acknowledge alerts','assign|Assign technicians','resolve|Resolve alerts','editMachine|Add or edit machines','settings|Change settings']
+        .map(function(pair){
+          const key = pair.split('|')[0], label = pair.split('|')[1];
+          return '<tr><td>' + label + '</td><td>' + (can(key)
+            ? '<span class="pill st-normal">Yes</span>'
+            : '<span class="pill st-offline">No</span>') + '</td></tr>';
+        }).join('')
+    + '</tbody></table></div></div>';
+
+  html += '<div class="panel"><h2>Data and retention</h2>'
+    + '<div class="toolbar" style="margin-bottom:0">'
+    +   '<label class="small" style="font-weight:700" for="settingsRetention">Retention</label>'
+    +   '<select id="settingsRetention">'
+    +     ['30','90','365'].map(function(v){
+            return '<option value="' + v + '"' + (state.retention === v ? ' selected' : '') + '>' + v + ' days</option>';
+          }).join('')
+    +   '</select>'
+    +   '<label class="small" style="font-weight:700" for="settingsStorage">Storage</label>'
+    +   '<select id="settingsStorage">'
+    +     '<option value="local"' + (state.storage === 'local' ? ' selected' : '') + '>Local (prototype)</option>'
+    +     '<option value="cloud"' + (state.storage === 'cloud' ? ' selected' : '') + '>Cloud (not implemented)</option>'
+    +   '</select>'
+    + '</div>'
+    + '<p class="muted small" style="margin-top:10px">These settings are stored in memory only and reset when the page is reloaded.</p>'
+    + '</div>';
+
+  html += '<div class="panel"><h2>About this prototype</h2>'
+    + '<dl class="kv">'
+    +   '<dt>Product</dt><dd>PlantPilot AI</dd>'
+    +   '<dt>Build</dt><dd>Prototype – simulated data</dd>'
+    +   '<dt>Model</dt><dd>plantpilot-anomaly v0.9.3 (prototype)</dd>'
+    +   '<dt>Machines</dt><dd>' + machines.length + '</dd>'
+    +   '<dt>Alerts</dt><dd>' + ALERTS.length + '</dd>'
+    + '</dl>'
+    + '<div style="margin-top:12px"><button class="btn btn-outline btn-sm" data-action="reset-demo">Reload demo data</button></div>'
+    + '</div>';
+
+  return html;
+}
+
+/* ============================================================
+   22. MACHINE MODAL
+   ============================================================ */
+function machineModalHTML(){
+  const editing = !!(state.modal && state.modal.id);
+  const m = editing ? machineById(state.modal.id) : null;
+
+  const val = function(key, fallback){
+    if (!m) return fallback == null ? '' : fallback;
+    return m[key] == null ? '' : m[key];
+  };
+  const lim = function(key, fallback){
+    return m && m.limits && m.limits[key] != null ? m.limits[key] : fallback;
+  };
+
+  const serviceDays = m ? Math.max(0, Math.round((m.serviceDue - NOW0) / DAY)) : 30;
+
+  return '<div class="modal-backdrop" data-action="modal-close"></div>'
+    + '<div class="modal" role="dialog" aria-modal="true" aria-label="' + (editing ? 'Edit machine' : 'Add machine') + '">'
+    + '<h2>' + (editing ? 'Edit machine' : 'Add machine') + '</h2>'
+    + '<p class="muted small">Prototype only. Changes are kept in memory and reset on reload.</p>'
+    + '<div class="form-grid">'
+    +   '<label>Name<input id="f-name" type="text" value="' + esc(val('name', '')) + '" /></label>'
+    +   '<label>ID' + (editing ? ' (read only)' : '') + '<input id="f-id" type="text" value="' + esc(val('id', '')) + '"' + (editing ? ' disabled' : '') + ' /></label>'
+    +   '<label>Category<input id="f-category" type="text" value="' + esc(val('category', 'Machine')) + '" /></label>'
+    +   '<label>Manufacturer<input id="f-manufacturer" type="text" value="' + esc(val('manufacturer', '')) + '" /></label>'
+    +   '<label>Model<input id="f-model" type="text" value="' + esc(val('model', '')) + '" /></label>'
+    +   '<label>Location<input id="f-location" type="text" value="' + esc(val('location', '')) + '" /></label>'
+    +   '<label>Install date<input id="f-install" type="date" value="' + esc(val('installDate', '')) + '" /></label>'
+    +   '<label>Service interval (days)<input id="f-service" type="text" value="' + esc(String(serviceDays)) + '" /></label>'
+    +   '<label>Temperature limit (°C)<input id="f-temp" type="text" value="' + esc(String(lim('temperature', 70))) + '" /></label>'
+    +   '<label>Vibration limit (mm/s)<input id="f-vib" type="text" value="' + esc(String(lim('vibration', 4.5))) + '" /></label>'
+    +   '<label class="full">Current limit (A)<input id="f-curr" type="text" value="' + esc(String(lim('current', 13.5))) + '" /></label>'
+    + '</div>'
+    + '<div class="modal-actions">'
+    +   '<button class="btn btn-outline" data-action="modal-close">Cancel</button>'
+    +   '<button class="btn btn-primary" data-action="modal-save-machine">' + (editing ? 'Save changes' : 'Add machine') + '</button>'
+    + '</div>'
+    + '</div>';
+}
+
+function renderModal(){
+  const root = $('#modalRoot');
+  if (!root) return;
+  if (!state.modal){ root.innerHTML = ''; return; }
+  if (state.modal.type === 'machine') root.innerHTML = machineModalHTML();
+}
+
+function saveMachineFromModal(){
+  const g = function(id){
+    const el = document.getElementById(id);
+    return el ? el.value.trim() : '';
+  };
+
+  const name = g('f-name');
+  if (!name){ toast('A name is required.'); return; }
+
+  const temp = parseFloat(g('f-temp')) || 70;
+  const vib  = parseFloat(g('f-vib'))  || 4.5;
+  const curr = parseFloat(g('f-curr')) || 13.5;
+  const serviceDays = Math.max(0, parseInt(g('f-service') || '30', 10));
+
+  if (state.modal.id){
+    const m = machineById(state.modal.id);
+    if (!m) return;
+    m.name = name;
+    m.category = g('f-category') || m.category;
+    m.manufacturer = g('f-manufacturer') || m.manufacturer;
+    m.model = g('f-model') || m.model;
+    m.location = g('f-location') || m.location;
+    m.installDate = g('f-install') || m.installDate;
+    m.limits.temperature = temp;
+    m.limits.vibration = vib;
+    m.limits.current = curr;
+    m.serviceDue = Date.now() + serviceDays * DAY;
+    logActivity('Machine ' + m.id + ' updated.');
+    toast('Machine updated.');
+  } else {
+    let id = g('f-id').toUpperCase();
+    if (!id) id = 'MC-' + String(machines.length + 1).padStart(2, '0');
+    if (machineById(id)){ toast('That machine ID already exists.'); return; }
+
+    const def = {
+      id: id,
+      name: name,
+      category: g('f-category') || 'Machine',
+      manufacturer: g('f-manufacturer') || '—',
+      model: g('f-model') || '—',
+      installDate: g('f-install') || new Date().toISOString().slice(0, 10),
+      location: g('f-location') || '—',
+      status: 'normal',
+      health: 95,
+      seed: Math.floor(Math.random() * 100000) + 1,
+      baseHours: 0,
+      serviceDays: serviceDays,
+      limits: { voltageMin:380, voltageMax:440, current:curr, temperature:temp, vibration:vib },
+      base: {
+        voltage: 415,
+        current: Math.max(1, curr * 0.6),
+        temperature: Math.max(20, temp * 0.55),
+        vibration: Math.max(0.5, vib * 0.35),
+        rpm: 1500
+      },
+      drift: { voltage:0, current:0.2, temperature:2, vibration:0.1, rpm:-5 }
+    };
+
+    const history = buildHistory(def);
+    const last = history[history.length - 1];
+
+    machines.push(Object.assign({}, def, {
+      history: history,
+      current: {
+        voltage: +last.voltage.toFixed(1),
+        current: +last.current.toFixed(2),
+        temperature: +last.temperature.toFixed(1),
+        vibration: +last.vibration.toFixed(2),
+        rpm: Math.round(last.rpm),
+        power: +last.power.toFixed(2),
+        hours: Math.round(last.hours)
+      },
+      serviceDue: Date.now() + serviceDays * DAY,
+      lastSeen: Date.now()
+    }));
+
+    logActivity('Machine ' + id + ' added.');
+    toast('Machine added.');
+  }
+
+  state.modal = null;
+  render();
+}
+
+/* ============================================================
+   23. CHAT
+   ============================================================ */
+/* FIX: one shared setter keeps the panel, the FAB and aria in sync */
+function setChatOpen(open){
+  state.chatOpen = !!open;
+
+  const panel = $('#chatPanel');
+  const fab   = $('#chatFab');
+
+  if (panel) panel.hidden = !state.chatOpen;
+  if (fab){
+    fab.setAttribute('aria-expanded', String(state.chatOpen));
+    fab.style.display = state.chatOpen ? 'none' : '';
+  }
+
+  if (state.chatOpen){
+    renderChat();
+    const input = $('#chatInput');
+    if (input) input.focus();
+  }
+}
+
+function renderChat(){
+  const body = $('#chatBody');
+  if (!body) return;
+  body.innerHTML = state.chat.map(function(m){
+    return '<div class="msg ' + (m.role === 'user' ? 'user' : 'bot') + '">' + esc(m.text) + '</div>';
+  }).join('');
+  body.scrollTop = body.scrollHeight;
+}
+
+function machineSummary(m){
+  const alerts = ALERTS.filter(function(a){
+    return a.machineId === m.id && a.status !== 'resolved';
+  }).sort(function(a, b){ return severityRank(a.severity) - severityRank(b.severity); });
+
+  const statusLabel = (STATUS_META[m.status] || { label: m.status }).label;
+
+  let out = m.name + ' (' + m.id + ') is ' + statusLabel + '.';
+
+  if (m.status === 'offline'){
+    out += '\n\nIt has not sent readings since ' + fmtDateTime(m.lastSeen) + ' (' + ago(m.lastSeen) + '). '
+      + 'No cause can be suggested from data that was never received — check the network cable and controller power first.';
+    return out;
+  }
+
+  out += '\n\nLatest readings: temperature ' + m.current.temperature.toFixed(1) + ' °C, '
+    + 'vibration ' + m.current.vibration.toFixed(2) + ' mm/s, '
+    + 'current ' + m.current.current.toFixed(2) + ' A.';
+
+  if (!alerts.length){
+    out += '\n\nNo open alerts. All readings are inside the configured limits.';
+    return out;
+  }
+
+  const a = alerts[0];
+  out += '\n\nOpen alert ' + a.id + ' – ' + a.title + '. ' + a.reason;
+
+  if (a.ai && !a.ai.insufficient && a.ai.causes && a.ai.causes.length){
+    out += '\n\nPossible causes:\n- ' + a.ai.causes.join('\n- ');
+  }
+  if (a.ai && !a.ai.insufficient && a.ai.inspection){
+    out += '\n\nSuggested inspection: ' + a.ai.inspection;
+  }
+  out += '\n\nA technician must verify before any part is replaced.';
+  return out;
+}
+
+function chatAnswer(q){
+  const t = q.toLowerCase();
+
+  let found = null;
+  machines.forEach(function(m){
+    if (t.indexOf(m.id.toLowerCase()) !== -1 || t.indexOf(m.name.toLowerCase()) !== -1) found = m;
+  });
+  if (!found){
+    if (t.indexOf('pump') !== -1) found = machineById('PU-03');
+    else if (t.indexOf('conveyor') !== -1) found = machineById('CM-01');
+    else if (t.indexOf('compressor') !== -1) found = machineById('CO-02');
+    else if (t.indexOf('fan') !== -1) found = machineById('FN-04');
+    else if (t.indexOf('cnc') !== -1) found = machineById('CN-01');
+  }
+
+  if (t.indexOf('health') !== -1 || t.indexOf('score') !== -1){
+    return 'The indicative factory health score is ' + factoryHealth() + ' out of 100.\n\n'
+      + 'It is the average of the machines that are reporting; offline machines are excluded. '
+      + 'This is an indicative score, not a certified measurement.';
+  }
+
+  if (t.indexOf('attention') !== -1 || t.indexOf('needs') !== -1 || t.indexOf('which machine') !== -1){
+    const list = machines.filter(function(m){ return m.status !== 'normal'; });
+    if (!list.length) return 'Nothing needs attention right now. Every machine is reporting normal readings.';
+    return 'Machines that need attention:\n\n' + list.map(function(m){
+      const alert = ALERTS.filter(function(a){ return a.machineId === m.id && a.status !== 'resolved'; })[0];
+      return '- ' + m.name + ' (' + m.id + ') – ' + (STATUS_META[m.status] || { label: m.status }).label
+        + (alert ? ' – ' + alert.title : '');
+    }).join('\n');
+  }
+
+  if (t.indexOf('alert') !== -1){
+    const open = ALERTS.filter(function(a){ return a.status !== 'resolved'; });
+    if (!open.length) return 'There are no open alerts.';
+    return 'Active alerts:\n\n' + open.map(function(a){
+      const m = machineById(a.machineId);
+      return '- ' + a.id + ' · ' + (SEV_META[a.severity] || { label: a.severity }).label
+        + ' · ' + (m ? m.name : a.machineId) + ' – ' + a.title + ' (' + a.status + ')';
+    }).join('\n');
+  }
+
+  if (found) return machineSummary(found);
+
+  return 'I can only answer from the sample data in this prototype.\n\n'
+    + 'Try:\n- "Why is Pump 03 critical?"\n- "Which machines need attention?"\n'
+    + '- "What is the factory health score?"\n- "Show active alerts"\n'
+    + '- "Tell me about Conveyor Motor 01"';
+}
+
+/* ============================================================
+   24. RENDER
+   ============================================================ */
+function render(){
+  const top = $('#topbar');
+  if (top) top.innerHTML = topbarHTML();
+
+  renderNavActive();
+
+  const view = $('#view');
+  if (!view) return;
+
+  if (state.page === 'overview'){
+    view.innerHTML = overviewHTML();
+  } else if (state.page === 'machines'){
+    view.innerHTML = state.machineId ? machineHTML(state.machineId) : machinesHTML();
+  } else if (state.page === 'alerts'){
+    view.innerHTML = alertsHTML();
+  } else if (state.page === 'maintenance'){
+    view.innerHTML = maintenanceHTML();
+  } else if (state.page === 'connections'){
+    view.innerHTML = connectionsHTML();
+  } else if (state.page === 'settings'){
+    view.innerHTML = settingsHTML();
+  }
+
+  state.redrawCharts = null;
+  if (state.page === 'machines' && state.machineId && state.machineTab === 'live'){
+    drawMachineCharts();
+    state.redrawCharts = drawMachineCharts;
+  }
+
+  renderModal();
+  renderChat();
+  updateLiveValues();
+}
+
+/* ============================================================
+   25. EVENTS
+   ============================================================ */
+document.addEventListener('click', function(e){
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+
+  const action = el.dataset.action;
+  const id = el.dataset.id;
+
+  switch (action){
+    case 'nav':
+      state.page = el.dataset.page;
+      state.machineId = null;
+      state.assignFor = null;
+      render();
+      window.scrollTo(0, 0);
+      break;
+
+    case 'chat-toggle':
+      setChatOpen(!state.chatOpen);
+      break;
+
+    case 'chat-close':
+      setChatOpen(false);
+      break;
+
+    case 'toggle-pause':
+      state.paused = !state.paused;
+      render();
+      break;
+
+    case 'open-guide':
+      state.guide = true;
+      state.page = 'overview';
+      state.machineId = null;
+      render();
+      break;
+
+    case 'dismiss-guide':
+      state.guide = false;
+      render();
+      break;
+
+    case 'open-machine':
+      state.page = 'machines';
+      state.machineId = id;
+      state.machineTab = 'live';
+      state.assignFor = null;
+      render();
+      window.scrollTo(0, 0);
+      break;
+
+    case 'machine-tab':
+      state.machineTab = el.dataset.tab;
+      render();
+      break;
+
+    case 'set-range':
+      state.range = el.dataset.range;
+      render();
+      break;
+
+    case 'clear-search':
+      state.search = '';
+      state.filter = 'all';
+      render();
+      break;
+
+    case 'add-machine':
+      if (!requirePermission('editMachine', 'Only a maintenance engineer or above can add machines.')) break;
+      state.modal = { type:'machine', id:null };
+      render();
+      break;
+
+    case 'edit-machine':
+      if (!requirePermission('editMachine', 'Only a maintenance engineer or above can edit machines.')) break;
+      state.modal = { type:'machine', id:id };
+      render();
+      break;
+
+    case 'modal-close':
+      state.modal = null;
+      render();
+      break;
+
+    case 'modal-save-machine':
+      saveMachineFromModal();
+      break;
+
+    case 'alert-filter':
+      state.alertFilter = el.dataset.severity;
+      render();
+      break;
+
+    case 'ack-alert': {
+      if (!requirePermission('ack', 'This role cannot acknowledge alerts.')) break;
+      const a = ALERTS.find(function(x){ return x.id === id; });
+      if (!a) break;
+      a.status = 'acknowledged';
+      a.ackedBy = state.role;
+      a.ackedAt = Date.now();
+      logActivity('Alert ' + a.id + ' acknowledged.');
+      render();
+      toast('Alert ' + a.id + ' acknowledged. Acknowledged is not resolved.');
+      break;
+    }
+
+    case 'toggle-assign':
+      state.assignFor = (state.assignFor === id) ? null : id;
+      render();
+      break;
+
+    case 'confirm-assign': {
+      if (!requirePermission('assign', 'This role cannot assign technicians.')) break;
+      const a = ALERTS.find(function(x){ return x.id === id; });
+      const sel = document.getElementById('tech-' + id);
+      if (!a || !sel) break;
+      a.assignee = sel.value;
+      state.assignFor = null;
+      logActivity('Alert ' + a.id + ' assigned to ' + a.assignee + '.');
+      render();
+      toast('Assigned to ' + a.assignee + '.');
+      break;
+    }
+
+    case 'resolve-alert': {
+      if (!requirePermission('resolve', 'This role cannot resolve alerts.')) break;
+      const a = ALERTS.find(function(x){ return x.id === id; });
+      if (!a) break;
+      a.status = 'resolved';
+      a.resolvedBy = state.role;
+      a.resolvedAt = Date.now();
+      state.assignFor = null;
+      logActivity('Alert ' + a.id + ' resolved.');
+      render();
+      toast('Alert ' + a.id + ' resolved.');
+      break;
+    }
+
+    case 'mtab':
+      state.mtab = el.dataset.tab;
+      render();
+      break;
+
+    case 'verify-record': {
+      const r = RECORDS.find(function(x){ return x.id === id; });
+      if (!r) break;
+      r.verified = true;
+      logActivity('Record ' + r.id + ' marked verified.');
+      render();
+      toast('Record ' + r.id + ' verified.');
+      break;
+    }
+
+    case 'feedback': {
+      const alertId = el.dataset.alert;
+      const value = el.dataset.value;
+      const a = ALERTS.find(function(x){ return x.id === alertId; });
+      if (!a) break;
+      FEEDBACK.push({
+        alertId: alertId,
+        machineId: a.machineId,
+        value: value,
+        by: state.role,
+        at: Date.now(),
+        note: ''
+      });
+      render();
+      toast('Feedback recorded. No automatic retraining is performed.');
+      break;
+    }
+
+    case 'gen-report':
+      refreshReportOutput();
+      toast('Report generated.');
+      break;
+
+    case 'export-csv':
+      exportCSV();
+      break;
+
+    case 'print-report':
+      window.print();
+      break;
+
+    case 'reset-demo':
+      window.location.reload();
+      break;
+
+    default:
+      break;
+  }
+});
+
+/* search + select inputs */
+document.addEventListener('input', function(e){
+  if (e.target && e.target.id === 'machineSearch'){
+    state.search = e.target.value;
+    renderMachineList();
+  }
+});
+
+document.addEventListener('change', function(e){
+  const t = e.target;
+  if (!t || !t.id) return;
+
+  if (t.id === 'machineFilter'){
+    state.filter = t.value;
+    renderMachineList();
+  } else if (t.id === 'reportType'){
+    state.reportType = t.value;
+    refreshReportOutput();
+  } else if (t.id === 'reportMachine'){
+    state.reportMachine = t.value;
+    refreshReportOutput();
+  } else if (t.id === 'reportPeriod'){
+    state.reportPeriod = t.value;
+    refreshReportOutput();
+  } else if (t.id === 'settingsRole'){
+    state.role = t.value;
+    render();
+    toast('Role switched to ' + state.role + '.');
+  } else if (t.id === 'settingsRetention'){
+    state.retention = t.value;
+    toast('Retention set to ' + t.value + ' days (demonstration).');
+  } else if (t.id === 'settingsStorage'){
+    state.storage = t.value;
+    toast('Storage preference saved (demonstration).');
+  }
+});
+
+/* chat form */
+document.addEventListener('submit', function(e){
+  if (!e.target || e.target.id !== 'chatForm') return;
+  e.preventDefault();
+
+  const input = $('#chatInput');
+  if (!input) return;
+
+  const q = input.value.trim();
+  if (!q) return;
+
+  state.chat.push({ role:'user', text:q });
+  input.value = '';
+  renderChat();
+
+  const answer = chatAnswer(q);
+  state.chat.push({ role:'bot', text:answer });
+  renderChat();
+});
+
+/* close the modal on Escape */
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape' && state.modal){
+    state.modal = null;
+    render();
+  }
+});
+
+/* ============================================================
+   26. INIT
+   ============================================================ */
+render();
+setInterval(tick, 5000);
+
+})();
+</script>
+</body>
+</html>
